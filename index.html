@@ -108,7 +108,7 @@
     .admin-bar {
       display: none;
       max-width: 980px;
-      margin: 12px auto 0;
+      margin: 12px 16px 0;
       padding: 12px 16px;
       background: #111827;
       color: #fff;
@@ -118,6 +118,9 @@
       align-items: center;
       justify-content: space-between;
       font-size: 14px;
+    }
+    @media (min-width: 1012px) {
+      .admin-bar { margin: 12px auto 0; }
     }
     body.edit-mode .admin-bar { display: flex; }
     .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -202,7 +205,7 @@
     .add-btn { display: none; }
     body.edit-mode .add-btn { display: inline-block; }
 
-    /* Сетка карточек без серых полос */
+    /* Сетка карточек */
     .grid {
       display: grid;
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -243,14 +246,23 @@
       pointer-events: none;
       display: block;
     }
+
+    /* Адаптивный размер подписей под количество колонок */
     .card-title {
-      margin-top: 10px;
+      margin-top: 8px;
       font-family: var(--font-heading);
       font-size: 13.5px;
+      line-height: 1.25;
       font-weight: 400;
-      color: #374151;
+      color: #4b5563;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
+    body[data-cols="2"] .card-title { font-size: 15px; }
+    body[data-cols="3"] .card-title { font-size: 14px; }
+    body[data-cols="4"] .card-title { font-size: 13px; }
+    body[data-cols="5"] .card-title { font-size: 11.5px; margin-top: 6px; }
+
     .card-controls {
       display: none;
       position: absolute;
@@ -323,21 +335,41 @@
       border-radius: 8px;
       font-size: 14px;
     }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
       margin-top: 16px;
     }
-    @media (max-width: 520px) {
+
+    /* Мобильная адаптация */
+    @media (max-width: 600px) {
       .banner { height: 170px; }
+      .container { padding: 0 10px; }
       .section-title { font-size: 19px; }
-      .card-title { font-size: 12px; margin-top: 6px; }
-      .grid { gap: 14px 10px; }
+      .grid { gap: 14px 8px; }
+
+      body[data-cols="2"] .card-title { font-size: 13px; margin-top: 6px; }
+      body[data-cols="3"] .card-title { font-size: 11px; margin-top: 5px; line-height: 1.2; }
+      body[data-cols="4"] .card-title { font-size: 9.5px; margin-top: 4px; line-height: 1.15; letter-spacing: -0.01em; }
+      body[data-cols="5"] .card-title { font-size: 8.5px; margin-top: 3px; line-height: 1.1; letter-spacing: -0.02em; }
+
+      body[data-cols="4"] .grid,
+      body[data-cols="5"] .grid { gap: 10px 5px; }
+      body[data-cols="4"] .card-controls,
+      body[data-cols="5"] .card-controls { top: 2px; right: 2px; gap: 2px; }
+      body[data-cols="4"] .mini-btn,
+      body[data-cols="5"] .mini-btn { width: 20px; height: 20px; font-size: 10px; }
     }
   </style>
 </head>
-<body>
+<body data-cols="4">
 
   <!-- Шапка с видео -->
   <div class="banner">
@@ -385,7 +417,7 @@
   <div class="admin-bar" id="adminBar">
     <strong>Режим редактирования</strong>
     <div class="admin-actions">
-      <button class="btn btn-blue" onclick="openGithubModal()">Настроить GitHub</button>
+      <button class="btn btn-blue" onclick="openGithubModal()">Привязать ключ</button>
       <button class="btn btn-green" onclick="saveDataToGitHub()">Сохранить на GitHub</button>
       <button class="btn btn-gray" onclick="downloadJson()">Скачать data.json</button>
       <button class="btn btn-red" onclick="toggleEditMode(false)">Выйти</button>
@@ -456,29 +488,20 @@
     </div>
   </div>
 
-  <!-- Модальное окно настроек GitHub -->
+  <!-- Модальное окно привязки ТОЛЬКО по ключу GitHub -->
   <div class="modal-backdrop" id="githubModal">
     <div class="modal">
-      <h3>Настройки GitHub API</h3>
+      <h3>Привязка GitHub по ключу</h3>
       <div class="field">
-        <label>Username (логин на GitHub)</label>
-        <input type="text" id="ghUser" placeholder="ilnurkhan">
-      </div>
-      <div class="field">
-        <label>Репозиторий</label>
-        <input type="text" id="ghRepo" placeholder="ilnurkhan-jerseys">
-      </div>
-      <div class="field">
-        <label>Ветка (Branch)</label>
-        <input type="text" id="ghBranch" value="main">
-      </div>
-      <div class="field">
-        <label>Personal Access Token (права: repo)</label>
-        <input type="password" id="ghToken" placeholder="ghp_...">
+        <label>GitHub Personal Access Token</label>
+        <input type="password" id="ghToken" placeholder="ghp_... или github_pat_...">
+        <div class="field-hint">
+          Введи только токен с правами <b>repo</b>. Логин, репозиторий и ветка определятся автоматически и сохранятся только в твоём браузере.
+        </div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="closeModal('githubModal')">Отмена</button>
-        <button class="btn btn-green" onclick="saveGithubConfig()">Сохранить</button>
+        <button class="btn btn-green" id="saveGhBtn" onclick="saveGithubKey()">Подключить</button>
       </div>
     </div>
   </div>
@@ -622,6 +645,7 @@
       }[s]));
     }
 
+    // Переключатель колонок + атрибут на body для адаптации шрифта
     const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
     applyCols(savedCols);
     document.querySelectorAll(".col-btn").forEach(btn => {
@@ -629,12 +653,14 @@
     });
     function applyCols(cols) {
       document.documentElement.style.setProperty("--cols", cols);
+      document.body.setAttribute("data-cols", String(cols));
       localStorage.setItem("ilnurkhan_cols", cols);
       document.querySelectorAll(".col-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.cols === String(cols));
       });
     }
 
+    // Секретный вход (5 кликов по аве)
     let clicks = [];
     document.getElementById("avatarBtn").addEventListener("click", () => {
       const now = Date.now();
@@ -685,6 +711,7 @@
       setStatus("Удалено. Нажми «Сохранить на GitHub».");
     }
 
+    // Привязка ТОЛЬКО по ключу GitHub
     function getGhConfig() {
       try {
         return JSON.parse(localStorage.getItem("ilnurkhan_gh") || "null");
@@ -692,30 +719,70 @@
     }
 
     function openGithubModal() {
-      const cfg = getGhConfig() || { user: "", repo: "", branch: "main", token: "" };
-      document.getElementById("ghUser").value = cfg.user;
-      document.getElementById("ghRepo").value = cfg.repo;
-      document.getElementById("ghBranch").value = cfg.branch || "main";
-      document.getElementById("ghToken").value = cfg.token;
+      const cfg = getGhConfig() || { token: "" };
+      document.getElementById("ghToken").value = cfg.token || "";
       document.getElementById("githubModal").classList.add("open");
     }
 
-    function saveGithubConfig() {
-      const cfg = {
-        user: document.getElementById("ghUser").value.trim(),
-        repo: document.getElementById("ghRepo").value.trim(),
-        branch: document.getElementById("ghBranch").value.trim() || "main",
-        token: document.getElementById("ghToken").value.trim()
-      };
-      localStorage.setItem("ilnurkhan_gh", JSON.stringify(cfg));
-      closeModal("githubModal");
-      setStatus("Настройки GitHub сохранены в браузере.");
+    async function saveGithubKey() {
+      const token = document.getElementById("ghToken").value.trim();
+      const btn = document.getElementById("saveGhBtn");
+      if (!token) {
+        alert("Введи токен GitHub.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Подключение...";
+
+      try {
+        const headers = { Authorization: `token ${token}` };
+
+        // 1. Определяем логин пользователя
+        const userRes = await fetch("https://api.github.com/user", { headers });
+        if (!userRes.ok) throw new Error("Неверный токен или нет доступа.");
+        const userData = await userRes.json();
+        const user = userData.login;
+
+        // 2. Определяем репозиторий автоматически
+        const reposRes = await fetch("https://api.github.com/user/repos?per_page=100&sort=updated", { headers });
+        if (!reposRes.ok) throw new Error("Не удалось получить список репозиториев.");
+        const repos = await reposRes.json();
+
+        const host = location.hostname;
+        const pathRepo = location.pathname.split("/").filter(Boolean)[0] || "";
+
+        let targetRepo =
+          repos.find(r => r.name.toLowerCase() === pathRepo.toLowerCase()) ||
+          repos.find(r => r.name.toLowerCase() === `${user.toLowerCase()}.github.io`) ||
+          repos.find(r => r.homepage && r.homepage.includes(host)) ||
+          repos.find(r => r.name.toLowerCase().includes("jersey")) ||
+          repos[0];
+
+        if (!targetRepo) throw new Error("В аккаунте не найдено репозиториев.");
+
+        const cfg = {
+          token,
+          user: targetRepo.owner.login,
+          repo: targetRepo.name,
+          branch: targetRepo.default_branch || "main"
+        };
+
+        localStorage.setItem("ilnurkhan_gh", JSON.stringify(cfg));
+        closeModal("githubModal");
+        setStatus(`Подключено: ${cfg.user}/${cfg.repo} (${cfg.branch})`);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Подключить";
+      }
     }
 
     async function githubPutFile(path, base64Content, message) {
       const cfg = getGhConfig();
-      if (!cfg || !cfg.user || !cfg.repo || !cfg.token) {
-        throw new Error("Сначала заполни «Настроить GitHub»");
+      if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
+        throw new Error("Сначала нажми «Привязать ключ»");
       }
       const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${path}`;
       let sha = undefined;
@@ -748,10 +815,7 @@
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const result = reader.result;
-          resolve(result.split(",")[1]);
-        };
+        reader.onload = () => resolve(reader.result.split(",")[1]);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -778,10 +842,10 @@
           if (cfg && cfg.token && cfg.user && cfg.repo) {
             await githubPutFile(filePath, base64, `Add image ${safeName}`);
             image = filePath;
-            setStatus(`Фото загружено на GitHub: ${filePath}. Нажми «Сохранить на GitHub» для data.json.`);
+            setStatus(`Фото загружено: ${filePath}. Нажми «Сохранить на GitHub» для data.json.`);
           } else {
             image = `data:${file.type};base64,${base64}`;
-            setStatus("Токен GitHub не настроен — фото сохранено только в браузере.");
+            setStatus("Ключ не привязан — фото сохранено только в браузере.");
           }
         }
 
