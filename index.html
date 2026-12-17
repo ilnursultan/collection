@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Коллекция джерси — @ilnurkhan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --green-top: #b8f26a;
+      --green-mid: #dffab4;
+      --text: #22252a;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0a5c2b;
+      --danger: #dc2626;
+      --cols: 4;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-heading: 'Rubik', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Баннер с видео */
+    .banner {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      background: #0a2e1a;
+    }
+    .banner-video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* Шапка профиля */
+    .profile {
+      position: relative;
+      text-align: center;
+      background: linear-gradient(180deg, var(--green-top) 0%, var(--green-mid) 55%, #ffffff 100%);
+      padding: 0 16px 24px;
+    }
+    .avatar-wrap {
+      display: inline-block;
+      margin-top: -54px;
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .avatar {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      background: #1e3a8a;
+      display: block;
+    }
+    .username {
+      margin-top: 10px;
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 600;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .social-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .social-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .social-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* Панель администратора */
+    .admin-bar {
+      display: none;
+      max-width: 980px;
+      margin: 12px auto 0;
+      padding: 12px 16px;
+      background: #111827;
+      color: #fff;
+      border-radius: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    body.edit-mode .admin-bar { display: flex; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--font-body);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-green { background: #22c55e; color: #052e16; }
+    .btn-blue { background: #3b82f6; color: #fff; }
+    .btn-gray { background: #374151; color: #fff; }
+    .btn-red { background: var(--danger); color: #fff; }
+    .admin-status { width: 100%; font-size: 12px; color: #9ca3af; }
+
+    /* Переключатель сетки */
+    .controls {
+      max-width: 1120px;
+      margin: 16px auto 8px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .col-switch {
+      display: inline-flex;
+      background: #f3f4f6;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .col-btn {
+      font-family: var(--font-heading);
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .col-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* Секции коллекций */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .section {
+      margin-top: 32px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 500;
+      text-align: center;
+      color: #1f2937;
+      letter-spacing: -0.01em;
+    }
+    .add-btn { display: none; }
+    body.edit-mode .add-btn { display: inline-block; }
+
+    /* Сетка карточек без серых полос */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      gap: 20px 18px;
+    }
+    .card {
+      position: relative;
+      text-align: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      transition: transform .15s;
+    }
+    body.edit-mode .card {
+      outline: 1px dashed #9ca3af;
+      border-radius: 10px;
+      padding: 6px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .card.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+    .card-title {
+      margin-top: 10px;
+      font-family: var(--font-heading);
+      font-size: 13.5px;
+      font-weight: 400;
+      color: #374151;
+      word-break: break-word;
+    }
+    .card-controls {
+      display: none;
+      position: absolute;
+      top: 4px; right: 4px;
+      gap: 4px;
+      z-index: 3;
+    }
+    body.edit-mode .card-controls { display: flex; }
+    .mini-btn {
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-edit { background: rgba(59,130,246,0.92); }
+    .mini-del { background: rgba(220,38,38,0.92); }
+
+    /* Кнопка Наверх */
+    .to-top {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(75,85,99,0.85);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal h3 { font-family: var(--font-heading); margin-bottom: 14px; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    .field input, .field select {
+      font-family: var(--font-body);
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    @media (max-width: 520px) {
+      .banner { height: 170px; }
+      .section-title { font-size: 19px; }
+      .card-title { font-size: 12px; margin-top: 6px; }
+      .grid { gap: 14px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Шапка с видео -->
+  <div class="banner">
+    <video autoplay muted loop playsinline class="banner-video">
+      <source src="hcsy2_0.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- Профиль -->
+  <div class="profile">
+    <div class="avatar-wrap" id="avatarBtn" title="ilnurkhan">
+      <img src="avatar.jpg" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%230a5c2b%22/><text x=%2250%25%22 y=%2254%25%22 font-size=%2246%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-family=%22Arial%22>IK</text></svg>'" alt="ilnurkhan" class="avatar">
+    </div>
+    <div class="username">@ilnurkhan</div>
+
+    <div class="socials">
+      <!-- VK -->
+      <a class="social-btn" href="https://vk.com/ilnurkhan" target="_blank" rel="noopener" aria-label="VK">
+        <svg viewBox="0 0 24 24"><path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.587-1.496c.596-.19 1.362 1.26 2.174 1.816.613.42 1.078.328 1.078.328l2.167-.03s1.133-.07.596-.964c-.044-.073-.313-.662-1.612-1.872-1.36-1.266-1.178-1.061.46-3.25.996-1.333 1.394-2.147 1.27-2.495-.119-.332-.85-.244-.85-.244l-2.44.015s-.181-.025-.316.056c-.131.079-.216.263-.216.263s-.387 1.032-.903 1.91c-1.088 1.852-1.524 1.95-1.701 1.835-.414-.268-.311-1.077-.311-1.651 0-1.795.272-2.543-.529-2.736-.266-.064-.462-.106-1.142-.113-.873-.009-1.612.003-2.031.208-.278.136-.492.44-.361.458.161.021.526.098.72.362.25.341.241 1.106.241 1.106s.144 2.104-.336 2.365c-.329.179-.781-.186-1.751-1.864-.497-.86-.872-1.811-.872-1.811s-.072-.177-.202-.272c-.156-.115-.375-.152-.375-.152l-2.318.015s-.348.01-.476.161c-.114.135-.009.414-.009.414s1.814 4.248 3.868 6.389c1.883 1.964 4.022 1.835 4.022 1.835h.969z"/></svg>
+      </a>
+      <!-- Telegram -->
+      <a class="social-btn" href="https://t.me/ilnurkhan" target="_blank" rel="noopener" aria-label="Telegram">
+        <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      </a>
+      <!-- TikTok -->
+      <a class="social-btn" href="https://www.tiktok.com/@ilnurkhan" target="_blank" rel="noopener" aria-label="TikTok">
+        <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+      </a>
+      <!-- X / Twitter -->
+      <a class="social-btn" href="https://x.com/ilnurkhan" target="_blank" rel="noopener" aria-label="X">
+        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <!-- Телефон -->
+      <a class="social-btn" href="tel:+79374722122" aria-label="Телефон">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+      </a>
+      <!-- Почта -->
+      <a class="social-btn" href="mailto:ilnurkhan@ya.ru" aria-label="Почта">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Скрытая панель редактирования (5 кликов по аве) -->
+  <div class="admin-bar" id="adminBar">
+    <strong>Режим редактирования</strong>
+    <div class="admin-actions">
+      <button class="btn btn-blue" onclick="openGithubModal()">Настроить GitHub</button>
+      <button class="btn btn-green" onclick="saveDataToGitHub()">Сохранить на GitHub</button>
+      <button class="btn btn-gray" onclick="downloadJson()">Скачать data.json</button>
+      <button class="btn btn-red" onclick="toggleEditMode(false)">Выйти</button>
+    </div>
+    <div class="admin-status" id="adminStatus">Удерживай карточку и перетаскивай для сортировки.</div>
+  </div>
+
+  <!-- Переключатель сетки -->
+  <div class="controls">
+    <span>Отображать в ряд:</span>
+    <div class="col-switch" id="colSwitch">
+      <button class="col-btn" data-cols="2">2</button>
+      <button class="col-btn" data-cols="3">3</button>
+      <button class="col-btn active" data-cols="4">4</button>
+      <button class="col-btn" data-cols="5">5</button>
+    </div>
+  </div>
+
+  <!-- Коллекции -->
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Коллекция хоккейных джерси</h2>
+        <button class="btn btn-green add-btn" onclick="openItemModal('hockey')">+ Добавить джерси</button>
+      </div>
+      <div class="grid" id="grid-hockey" data-category="hockey"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Коллекция джерси Арсенала</h2>
+        <button class="btn btn-green add-btn" onclick="openItemModal('arsenal')">+ Добавить джерси</button>
+      </div>
+      <div class="grid" id="grid-arsenal" data-category="arsenal"></div>
+    </section>
+  </main>
+
+  <!-- Кнопка Наверх -->
+  <button class="to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Наверх">↑</button>
+
+  <!-- Модальное окно добавления/редактирования джерси -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <h3 id="itemModalTitle">Добавить джерси</h3>
+      <div class="field">
+        <label>Категория</label>
+        <select id="itemCategory">
+          <option value="hockey">Хоккейные джерси</option>
+          <option value="arsenal">Джерси Арсенала</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Название</label>
+        <input type="text" id="itemTitle" placeholder="Например: Салават Юлаев 23/24">
+      </div>
+      <div class="field">
+        <label>Загрузить фото (автоотправка в папку img/ на GitHub)</label>
+        <input type="file" id="itemFile" accept="image/*">
+      </div>
+      <div class="field">
+        <label>Или ссылка / путь к фото</label>
+        <input type="text" id="itemImage" placeholder="img/jersey.jpg или https://...">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-gray" onclick="closeModal('itemModal')">Отмена</button>
+        <button class="btn btn-green" id="saveItemBtn" onclick="saveItem()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно настроек GitHub -->
+  <div class="modal-backdrop" id="githubModal">
+    <div class="modal">
+      <h3>Настройки GitHub API</h3>
+      <div class="field">
+        <label>Username (логин на GitHub)</label>
+        <input type="text" id="ghUser" placeholder="ilnurkhan">
+      </div>
+      <div class="field">
+        <label>Репозиторий</label>
+        <input type="text" id="ghRepo" placeholder="ilnurkhan-jerseys">
+      </div>
+      <div class="field">
+        <label>Ветка (Branch)</label>
+        <input type="text" id="ghBranch" value="main">
+      </div>
+      <div class="field">
+        <label>Personal Access Token (права: repo)</label>
+        <input type="password" id="ghToken" placeholder="ghp_...">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-gray" onclick="closeModal('githubModal')">Отмена</button>
+        <button class="btn btn-green" onclick="saveGithubConfig()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DATA = {
+      hockey: [
+        { id: "h1", title: "Салават Юлаев 23/24", image: "" },
+        { id: "h2", title: "Салават Юлаев 22/23", image: "" },
+        { id: "h3", title: "Салават Юлаев 24", image: "" },
+        { id: "h4", title: "Салават Юлаев 25/26", image: "" },
+        { id: "h5", title: "Салават Юлаев 14/15", image: "" },
+        { id: "h6", title: "Салават Юлаев 15/16", image: "" },
+        { id: "h7", title: "Сибирь", image: "" },
+        { id: "h8", title: "Трактор", image: "" },
+        { id: "h9", title: "Ак Барс", image: "" },
+        { id: "h10", title: "Ак Барс (белая)", image: "" },
+        { id: "h11", title: "Торпедо", image: "" },
+        { id: "h12", title: "Авангард", image: "" },
+        { id: "h13", title: "Динамо Москва", image: "" },
+        { id: "h14", title: "Амур", image: "" },
+        { id: "h15", title: "Адмирал", image: "" },
+        { id: "h16", title: "Адмирал (белая)", image: "" },
+        { id: "h17", title: "Динамо Минск", image: "" },
+        { id: "h18", title: "СКА", image: "" },
+        { id: "h19", title: "Спартак", image: "" },
+        { id: "h20", title: "Металлург", image: "" },
+        { id: "h21", title: "Сборная России", image: "" },
+        { id: "h22", title: "Матч звёзд КХЛ 2019", image: "" },
+        { id: "h23", title: "Матч звёзд КХЛ 2023", image: "" },
+        { id: "h24", title: "Матч звёзд КХЛ 2026", image: "" }
+      ],
+      arsenal: [
+        { id: "a1", title: "Арсенал 18/19", image: "" },
+        { id: "a2", title: "Арсенал 19/20", image: "" },
+        { id: "a3", title: "Арсенал 24/25", image: "" },
+        { id: "a4", title: "Арсенал 24/25 (3rd)", image: "" },
+        { id: "a5", title: "Арсенал 25/26", image: "" },
+        { id: "a6", title: "Арсенал 25/26 (Away)", image: "" },
+        { id: "a7", title: "Арсенал 25/26 (3rd)", image: "" },
+        { id: "a8", title: "Арсенал 26/27", image: "" }
+      ]
+    };
+
+    const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">
+        <rect width="300" height="400" fill="#ffffff"/>
+        <path d="M90 85 L125 68 L150 90 L175 68 L210 85 L268 138 L236 180 L205 154 L205 325 L95 325 L95 154 L64 180 L32 138 Z" fill="#f3f4f6"/>
+        <text x="150" y="235" font-family="Arial" font-size="16" fill="#9ca3af" text-anchor="middle">Нет фото</text>
+      </svg>`
+    );
+
+    let data = structuredClone(DEFAULT_DATA);
+    let editMode = false;
+    let editingRef = null;
+    let dragInfo = null;
+
+    async function loadData() {
+      try {
+        const res = await fetch("data.json?t=" + Date.now());
+        if (res.ok) {
+          data = await res.json();
+          localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+      const saved = localStorage.getItem("ilnurkhan_jerseys");
+      if (saved) {
+        try { data = JSON.parse(saved); } catch (e) {}
+      }
+      renderAll();
+    }
+
+    function saveLocal() {
+      localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
+    }
+
+    function setStatus(msg) {
+      document.getElementById("adminStatus").textContent = msg;
+    }
+
+    function renderCategory(cat) {
+      const grid = document.getElementById("grid-" + cat);
+      grid.innerHTML = "";
+      (data[cat] || []).forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.draggable = editMode;
+        card.dataset.category = cat;
+        card.dataset.index = index;
+
+        card.innerHTML = `
+          <div class="card-controls">
+            <button class="mini-btn mini-edit" title="Редактировать" onclick="event.stopPropagation(); openEditModal('${cat}', ${index})">✎</button>
+            <button class="mini-btn mini-del" title="Удалить" onclick="event.stopPropagation(); deleteItem('${cat}', ${index})">×</button>
+          </div>
+          <div class="card-img-wrap">
+            <img src="${item.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}">
+          </div>
+          <div class="card-title">${escapeHtml(item.title)}</div>
+        `;
+
+        card.addEventListener("dragstart", (e) => {
+          if (!editMode) return e.preventDefault();
+          dragInfo = { cat, index };
+          card.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+        });
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          dragInfo = null;
+        });
+        card.addEventListener("dragover", (e) => {
+          if (editMode && dragInfo && dragInfo.cat === cat) e.preventDefault();
+        });
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          if (!editMode || !dragInfo || dragInfo.cat !== cat) return;
+          if (dragInfo.index === index) return;
+          const arr = data[cat];
+          const [moved] = arr.splice(dragInfo.index, 1);
+          arr.splice(index, 0, moved);
+          saveLocal();
+          renderCategory(cat);
+          setStatus("Порядок изменён. Нажми «Сохранить на GitHub».");
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderCategory("hockey");
+      renderCategory("arsenal");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
+    applyCols(savedCols);
+    document.querySelectorAll(".col-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyCols(btn.dataset.cols));
+    });
+    function applyCols(cols) {
+      document.documentElement.style.setProperty("--cols", cols);
+      localStorage.setItem("ilnurkhan_cols", cols);
+      document.querySelectorAll(".col-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.cols === String(cols));
+      });
+    }
+
+    let clicks = [];
+    document.getElementById("avatarBtn").addEventListener("click", () => {
+      const now = Date.now();
+      clicks = clicks.filter(t => now - t < 3000);
+      clicks.push(now);
+      if (clicks.length >= 5) {
+        clicks = [];
+        toggleEditMode(!editMode);
+      }
+    });
+
+    function toggleEditMode(state) {
+      editMode = state;
+      document.body.classList.toggle("edit-mode", editMode);
+      renderAll();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openItemModal(category) {
+      editingRef = null;
+      document.getElementById("itemModalTitle").textContent = "Добавить джерси";
+      document.getElementById("itemCategory").value = category;
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemImage").value = "";
+      document.getElementById("itemFile").value = "";
+      document.getElementById("itemModal").classList.add("open");
+    }
+
+    function openEditModal(category, index) {
+      editingRef = { category, index };
+      const item = data[category][index];
+      document.getElementById("itemModalTitle").textContent = "Редактировать джерси";
+      document.getElementById("itemCategory").value = category;
+      document.getElementById("itemTitle").value = item.title;
+      document.getElementById("itemImage").value = item.image;
+      document.getElementById("itemFile").value = "";
+      document.getElementById("itemModal").classList.add("open");
+    }
+
+    function deleteItem(category, index) {
+      if (!confirm("Удалить «" + data[category][index].title + "»?")) return;
+      data[category].splice(index, 1);
+      saveLocal();
+      renderCategory(category);
+      setStatus("Удалено. Нажми «Сохранить на GitHub».");
+    }
+
+    function getGhConfig() {
+      try {
+        return JSON.parse(localStorage.getItem("ilnurkhan_gh") || "null");
+      } catch (e) { return null; }
+    }
+
+    function openGithubModal() {
+      const cfg = getGhConfig() || { user: "", repo: "", branch: "main", token: "" };
+      document.getElementById("ghUser").value = cfg.user;
+      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghBranch").value = cfg.branch || "main";
+      document.getElementById("ghToken").value = cfg.token;
+      document.getElementById("githubModal").classList.add("open");
+    }
+
+    function saveGithubConfig() {
+      const cfg = {
+        user: document.getElementById("ghUser").value.trim(),
+        repo: document.getElementById("ghRepo").value.trim(),
+        branch: document.getElementById("ghBranch").value.trim() || "main",
+        token: document.getElementById("ghToken").value.trim()
+      };
+      localStorage.setItem("ilnurkhan_gh", JSON.stringify(cfg));
+      closeModal("githubModal");
+      setStatus("Настройки GitHub сохранены в браузере.");
+    }
+
+    async function githubPutFile(path, base64Content, message) {
+      const cfg = getGhConfig();
+      if (!cfg || !cfg.user || !cfg.repo || !cfg.token) {
+        throw new Error("Сначала заполни «Настроить GitHub»");
+      }
+      const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${path}`;
+      let sha = undefined;
+      const getRes = await fetch(apiUrl + `?ref=${cfg.branch}`, {
+        headers: { Authorization: `token ${cfg.token}` }
+      });
+      if (getRes.ok) {
+        const json = await getRes.json();
+        sha = json.sha;
+      }
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: {
+          Authorization: `token ${cfg.token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message,
+          content: base64Content,
+          branch: cfg.branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || ("Ошибка GitHub: " + putRes.status));
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result;
+          resolve(result.split(",")[1]);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveItem() {
+      const category = document.getElementById("itemCategory").value;
+      const title = document.getElementById("itemTitle").value.trim() || "Без названия";
+      let image = document.getElementById("itemImage").value.trim();
+      const fileInput = document.getElementById("itemFile");
+      const btn = document.getElementById("saveItemBtn");
+
+      try {
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          btn.disabled = true;
+          btn.textContent = "Загрузка фото...";
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+          const safeName = `jersey_${Date.now()}.${ext}`;
+          const filePath = `img/${safeName}`;
+          const base64 = await fileToBase64(file);
+
+          const cfg = getGhConfig();
+          if (cfg && cfg.token && cfg.user && cfg.repo) {
+            await githubPutFile(filePath, base64, `Add image ${safeName}`);
+            image = filePath;
+            setStatus(`Фото загружено на GitHub: ${filePath}. Нажми «Сохранить на GitHub» для data.json.`);
+          } else {
+            image = `data:${file.type};base64,${base64}`;
+            setStatus("Токен GitHub не настроен — фото сохранено только в браузере.");
+          }
+        }
+
+        if (editingRef) {
+          const oldCat = editingRef.category;
+          const oldIdx = editingRef.index;
+          const updated = { id: data[oldCat][oldIdx].id, title, image };
+          if (oldCat === category) {
+            data[oldCat][oldIdx] = updated;
+          } else {
+            data[oldCat].splice(oldIdx, 1);
+            data[category].push(updated);
+          }
+        } else {
+          data[category].push({ id: "id_" + Date.now(), title, image });
+        }
+
+        saveLocal();
+        renderAll();
+        closeModal("itemModal");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Сохранить";
+      }
+    }
+
+    async function saveDataToGitHub() {
+      try {
+        setStatus("Сохраняю data.json на GitHub...");
+        const jsonStr = JSON.stringify(data, null, 2);
+        const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        await githubPutFile("data.json", base64, "Update data.json");
+        setStatus("Готово! data.json обновлён на GitHub. Изменения появятся через ~1 минуту.");
+      } catch (err) {
+        setStatus("Ошибка: " + err.message);
+        alert(err.message);
+      }
+    }
+
+    function downloadJson() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.json";
+      a.click();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
