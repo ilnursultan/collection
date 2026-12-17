@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Коллекция джерси — @ilnurkhan</title>
   <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png" />
-  <title>Коллекция джерси — @ilnurkhan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -424,7 +424,7 @@
       <button class="btn btn-gray" onclick="downloadJson()">Скачать data.json</button>
       <button class="btn btn-red" onclick="toggleEditMode(false)">Выйти</button>
     </div>
-    <div class="admin-status" id="adminStatus">Удерживай карточку и перетаскивай для сортировки.</div>
+    <div class="admin-status" id="adminStatus">Если ключ привязан — изменения сохраняются в data.json на GitHub автоматически.</div>
   </div>
 
   <!-- Переключатель сетки -->
@@ -498,7 +498,7 @@
         <label>GitHub Personal Access Token</label>
         <input type="password" id="ghToken" placeholder="ghp_... или github_pat_...">
         <div class="field-hint">
-          Введи только токен с правами <b>repo</b>. Логин, репозиторий и ветка определятся автоматически и сохранятся только в твоём браузере.
+          Привязка настроена на репозиторий <b>ilnursultan/collection</b>. Введи токен с доступом <b>Contents: Read and write</b> — он сохранится только в твоём браузере.
         </div>
       </div>
       <div class="modal-actions">
@@ -565,10 +565,13 @@
       try {
         const res = await fetch("data.json?t=" + Date.now());
         if (res.ok) {
-          data = await res.json();
-          localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
-          renderAll();
-          return;
+          const remote = await res.json();
+          if (remote && (Array.isArray(remote.hockey) || Array.isArray(remote.arsenal))) {
+            data = remote;
+            localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
+            renderAll();
+            return;
+          }
         }
       } catch (e) {}
       const saved = localStorage.getItem("ilnurkhan_jerseys");
@@ -620,7 +623,7 @@
         card.addEventListener("dragover", (e) => {
           if (editMode && dragInfo && dragInfo.cat === cat) e.preventDefault();
         });
-        card.addEventListener("drop", (e) => {
+        card.addEventListener("drop", async (e) => {
           e.preventDefault();
           if (!editMode || !dragInfo || dragInfo.cat !== cat) return;
           if (dragInfo.index === index) return;
@@ -629,7 +632,7 @@
           arr.splice(index, 0, moved);
           saveLocal();
           renderCategory(cat);
-          setStatus("Порядок изменён. Нажми «Сохранить на GitHub».");
+          await autoSyncData();
         });
 
         grid.appendChild(card);
@@ -647,7 +650,6 @@
       }[s]));
     }
 
-    // Переключатель колонок + атрибут на body для адаптации шрифта
     const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
     applyCols(savedCols);
     document.querySelectorAll(".col-btn").forEach(btn => {
@@ -662,7 +664,6 @@
       });
     }
 
-    // Секретный вход (5 кликов по аве)
     let clicks = [];
     document.getElementById("avatarBtn").addEventListener("click", () => {
       const now = Date.now();
@@ -705,15 +706,14 @@
       document.getElementById("itemModal").classList.add("open");
     }
 
-    function deleteItem(category, index) {
+    async function deleteItem(category, index) {
       if (!confirm("Удалить «" + data[category][index].title + "»?")) return;
       data[category].splice(index, 1);
       saveLocal();
       renderCategory(category);
-      setStatus("Удалено. Нажми «Сохранить на GitHub».");
+      await autoSyncData();
     }
 
-    // Привязка ТОЛЬКО по ключу GitHub
     function getGhConfig() {
       try {
         return JSON.parse(localStorage.getItem("ilnurkhan_gh") || "null");
@@ -735,44 +735,29 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Подключение...";
+      btn.textContent = "Проверка...";
 
       try {
-        const headers = { Authorization: `token ${token}` };
-
-        // 1. Определяем логин пользователя
-        const userRes = await fetch("https://api.github.com/user", { headers });
-        if (!userRes.ok) throw new Error("Неверный токен или нет доступа.");
-        const userData = await userRes.json();
-        const user = userData.login;
-
-        // 2. Определяем репозиторий автоматически
-        const reposRes = await fetch("https://api.github.com/user/repos?per_page=100&sort=updated", { headers });
-        if (!reposRes.ok) throw new Error("Не удалось получить список репозиториев.");
-        const repos = await reposRes.json();
-
-        const host = location.hostname;
-        const pathRepo = location.pathname.split("/").filter(Boolean)[0] || "";
-
-        let targetRepo =
-          repos.find(r => r.name.toLowerCase() === pathRepo.toLowerCase()) ||
-          repos.find(r => r.name.toLowerCase() === `${user.toLowerCase()}.github.io`) ||
-          repos.find(r => r.homepage && r.homepage.includes(host)) ||
-          repos.find(r => r.name.toLowerCase().includes("jersey")) ||
-          repos[0];
-
-        if (!targetRepo) throw new Error("В аккаунте не найдено репозиториев.");
-
         const cfg = {
           token,
-          user: targetRepo.owner.login,
-          repo: targetRepo.name,
-          branch: targetRepo.default_branch || "main"
+          user: "ilnursultan",
+          repo: "collection",
+          branch: "main"
         };
+
+        const checkRes = await fetch(`https://api.github.com/repos/${cfg.user}/${cfg.repo}`, {
+          headers: { Authorization: `token ${token}` }
+        });
+        if (!checkRes.ok) {
+          throw new Error("Токен не подходит или у него нет доступа к ilnursultan/collection.");
+        }
+
+        const repoInfo = await checkRes.json();
+        cfg.branch = repoInfo.default_branch || "main";
 
         localStorage.setItem("ilnurkhan_gh", JSON.stringify(cfg));
         closeModal("githubModal");
-        setStatus(`Подключено: ${cfg.user}/${cfg.repo} (${cfg.branch})`);
+        setStatus(`Подключено: ${cfg.user}/${cfg.repo} (${cfg.branch}). Автосохранение включено.`);
       } catch (err) {
         alert(err.message);
       } finally {
@@ -814,6 +799,15 @@
       }
     }
 
+    async function autoSyncData() {
+      const cfg = getGhConfig();
+      if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
+        setStatus("Сохранено в браузере. Привяжи ключ, чтобы сохранять на GitHub.");
+        return;
+      }
+      await saveDataToGitHub(true);
+    }
+
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -844,10 +838,8 @@
           if (cfg && cfg.token && cfg.user && cfg.repo) {
             await githubPutFile(filePath, base64, `Add image ${safeName}`);
             image = filePath;
-            setStatus(`Фото загружено: ${filePath}. Нажми «Сохранить на GitHub» для data.json.`);
           } else {
             image = `data:${file.type};base64,${base64}`;
-            setStatus("Ключ не привязан — фото сохранено только в браузере.");
           }
         }
 
@@ -868,6 +860,7 @@
         saveLocal();
         renderAll();
         closeModal("itemModal");
+        await autoSyncData();
       } catch (err) {
         alert(err.message);
       } finally {
@@ -876,16 +869,16 @@
       }
     }
 
-    async function saveDataToGitHub() {
+    async function saveDataToGitHub(silent = false) {
       try {
         setStatus("Сохраняю data.json на GitHub...");
         const jsonStr = JSON.stringify(data, null, 2);
         const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
         await githubPutFile("data.json", base64, "Update data.json");
-        setStatus("Готово! data.json обновлён на GitHub. Изменения появятся через ~1 минуту.");
+        setStatus("Готово! data.json обновлён на GitHub (изменения появятся через ~1 мин).");
       } catch (err) {
         setStatus("Ошибка: " + err.message);
-        alert(err.message);
+        if (!silent) alert(err.message);
       }
     }
 
