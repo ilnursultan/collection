@@ -232,6 +232,9 @@
       opacity: 0.45;
       transform: scale(0.96);
     }
+    .card.drag-over {
+      outline: 2px solid #22c55e;
+    }
     .card-img-wrap {
       width: 100%;
       aspect-ratio: 3 / 4;
@@ -375,7 +378,7 @@
 
   <!-- Шапка с видео -->
   <div class="banner">
-    <video autoplay muted loop playsinline class="banner-video">
+    <video autoplay muted loop playsinline preload="metadata" class="banner-video">
       <source src="hcsy2_0.mp4" type="video/mp4">
     </video>
   </div>
@@ -420,11 +423,9 @@
     <strong>Режим редактирования</strong>
     <div class="admin-actions">
       <button class="btn btn-blue" onclick="openGithubModal()">Привязать ключ</button>
-      <button class="btn btn-green" onclick="saveDataToGitHub()">Сохранить на GitHub</button>
-      <button class="btn btn-gray" onclick="downloadJson()">Скачать data.json</button>
       <button class="btn btn-red" onclick="toggleEditMode(false)">Выйти</button>
     </div>
-    <div class="admin-status" id="adminStatus">Если ключ привязан — изменения сохраняются в data.json на GitHub автоматически.</div>
+    <div class="admin-status" id="adminStatus">Удерживай карточку и перетаскивай для сортировки. Изменения сохраняются на GitHub автоматически.</div>
   </div>
 
   <!-- Переключатель сетки -->
@@ -476,11 +477,11 @@
         <input type="text" id="itemTitle" placeholder="Например: Салават Юлаев 23/24">
       </div>
       <div class="field">
-        <label>Загрузить фото (автоотправка в папку img/ на GitHub)</label>
+        <label>Загрузить фото (в папку img/ на GitHub)</label>
         <input type="file" id="itemFile" accept="image/*">
       </div>
       <div class="field">
-        <label>Или ссылка / путь к фото</label>
+        <label>Или путь к файлу в репозитории / ссылка</label>
         <input type="text" id="itemImage" placeholder="img/jersey.jpg или https://...">
       </div>
       <div class="modal-actions">
@@ -561,12 +562,29 @@
     let editingRef = null;
     let dragInfo = null;
 
+    function hasAnyImages(obj) {
+      if (!obj) return false;
+      const all = [...(obj.hockey || []), ...(obj.arsenal || [])];
+      return all.some(x => x && typeof x.image === "string" && x.image.trim() !== "");
+    }
+
     async function loadData() {
+      let localObj = null;
+      const saved = localStorage.getItem("ilnurkhan_jerseys");
+      if (saved) {
+        try { localObj = JSON.parse(saved); } catch (e) {}
+      }
+
       try {
-        const res = await fetch("data.json?t=" + Date.now());
+        const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
           const remote = await res.json();
           if (remote && (Array.isArray(remote.hockey) || Array.isArray(remote.arsenal))) {
+            if (!hasAnyImages(remote) && hasAnyImages(localObj)) {
+              data = localObj;
+              renderAll();
+              return;
+            }
             data = remote;
             localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
             renderAll();
@@ -574,9 +592,9 @@
           }
         }
       } catch (e) {}
-      const saved = localStorage.getItem("ilnurkhan_jerseys");
-      if (saved) {
-        try { data = JSON.parse(saved); } catch (e) {}
+
+      if (localObj) {
+        data = localObj;
       }
       renderAll();
     }
@@ -589,6 +607,17 @@
       document.getElementById("adminStatus").textContent = msg;
     }
 
+    function moveCard(cat, fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+      const arr = data[cat];
+      if (!arr || !arr[fromIdx] || !arr[toIdx]) return;
+      const [moved] = arr.splice(fromIdx, 1);
+      arr.splice(toIdx, 0, moved);
+      saveLocal();
+      renderCategory(cat);
+      autoSyncData();
+    }
+
     function renderCategory(cat) {
       const grid = document.getElementById("grid-" + cat);
       grid.innerHTML = "";
@@ -599,13 +628,17 @@
         card.dataset.category = cat;
         card.dataset.index = index;
 
+        const imgSrc = (item.image && !item.image.startsWith("data:"))
+          ? item.image
+          : (item.image || PLACEHOLDER_IMG);
+
         card.innerHTML = `
           <div class="card-controls">
             <button class="mini-btn mini-edit" title="Редактировать" onclick="event.stopPropagation(); openEditModal('${cat}', ${index})">✎</button>
             <button class="mini-btn mini-del" title="Удалить" onclick="event.stopPropagation(); deleteItem('${cat}', ${index})">×</button>
           </div>
           <div class="card-img-wrap">
-            <img src="${item.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}">
+            <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}">
           </div>
           <div class="card-title">${escapeHtml(item.title)}</div>
         `;
@@ -618,21 +651,51 @@
         });
         card.addEventListener("dragend", () => {
           card.classList.remove("dragging");
+          grid.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
           dragInfo = null;
         });
         card.addEventListener("dragover", (e) => {
-          if (editMode && dragInfo && dragInfo.cat === cat) e.preventDefault();
-        });
-        card.addEventListener("drop", async (e) => {
-          e.preventDefault();
           if (!editMode || !dragInfo || dragInfo.cat !== cat) return;
-          if (dragInfo.index === index) return;
-          const arr = data[cat];
-          const [moved] = arr.splice(dragInfo.index, 1);
-          arr.splice(index, 0, moved);
-          saveLocal();
-          renderCategory(cat);
-          await autoSyncData();
+          e.preventDefault();
+          if (dragInfo.index !== index) card.classList.add("drag-over");
+        });
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("drag-over");
+        });
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (!editMode || !dragInfo || dragInfo.cat !== cat) return;
+          const fromIdx = dragInfo.index;
+          dragInfo = null;
+          moveCard(cat, fromIdx, index);
+        });
+
+        card.addEventListener("pointerdown", (e) => {
+          if (!editMode || e.pointerType === "mouse") return;
+          if (e.target.closest(".mini-btn")) return;
+          dragInfo = { cat, index };
+          card.classList.add("dragging");
+        });
+        card.addEventListener("pointermove", (e) => {
+          if (!editMode || e.pointerType === "mouse" || !dragInfo || dragInfo.cat !== cat) return;
+          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest(`.card[data-category="${cat}"]`);
+          grid.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
+          if (target && Number(target.dataset.index) !== dragInfo.index) {
+            target.classList.add("drag-over");
+          }
+        });
+        card.addEventListener("pointerup", (e) => {
+          if (!editMode || e.pointerType === "mouse" || !dragInfo || dragInfo.cat !== cat) return;
+          card.classList.remove("dragging");
+          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest(`.card[data-category="${cat}"]`);
+          grid.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
+          const fromIdx = dragInfo.index;
+          dragInfo = null;
+          if (target) {
+            const toIdx = Number(target.dataset.index);
+            moveCard(cat, fromIdx, toIdx);
+          }
         });
 
         grid.appendChild(card);
@@ -701,7 +764,7 @@
       document.getElementById("itemModalTitle").textContent = "Редактировать джерси";
       document.getElementById("itemCategory").value = category;
       document.getElementById("itemTitle").value = item.title;
-      document.getElementById("itemImage").value = item.image;
+      document.getElementById("itemImage").value = item.image && !item.image.startsWith("data:") ? item.image : "";
       document.getElementById("itemFile").value = "";
       document.getElementById("itemModal").classList.add("open");
     }
@@ -726,6 +789,39 @@
       document.getElementById("githubModal").classList.add("open");
     }
 
+    function authHeaders(token) {
+      const prefix = token.startsWith("github_pat_") ? "Bearer" : "token";
+      return {
+        Authorization: `${prefix} ${token}`,
+        Accept: "application/vnd.github+json"
+      };
+    }
+
+    async function syncImagesFromRepoIfNeeded(cfg) {
+      if (hasAnyImages(data)) return;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/img?ref=${encodeURIComponent(cfg.branch)}`, {
+          headers: authHeaders(cfg.token)
+        });
+        if (!res.ok) return;
+        const files = await res.json();
+        if (!Array.isArray(files) || files.length === 0) return;
+
+        const imgFiles = files
+          .filter(f => f.type === "file" && /\.(png|jpe?g|webp|gif)$/i.test(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        const allCards = [...(data.hockey || []), ...(data.arsenal || [])];
+        imgFiles.forEach((file, idx) => {
+          if (allCards[idx] && !allCards[idx].image) {
+            allCards[idx].image = `img/${file.name}`;
+          }
+        });
+        saveLocal();
+        renderAll();
+      } catch (e) {}
+    }
+
     async function saveGithubKey() {
       const token = document.getElementById("ghToken").value.trim();
       const btn = document.getElementById("saveGhBtn");
@@ -746,7 +842,7 @@
         };
 
         const checkRes = await fetch(`https://api.github.com/repos/${cfg.user}/${cfg.repo}`, {
-          headers: { Authorization: `token ${token}` }
+          headers: authHeaders(token)
         });
         if (!checkRes.ok) {
           throw new Error("Токен не подходит или у него нет доступа к ilnursultan/collection.");
@@ -757,7 +853,10 @@
 
         localStorage.setItem("ilnurkhan_gh", JSON.stringify(cfg));
         closeModal("githubModal");
-        setStatus(`Подключено: ${cfg.user}/${cfg.repo} (${cfg.branch}). Автосохранение включено.`);
+        setStatus(`Подключено: ${cfg.user}/${cfg.repo} (${cfg.branch}). Синхронизация...`);
+
+        await syncImagesFromRepoIfNeeded(cfg);
+        await saveDataToGitHub(false);
       } catch (err) {
         alert(err.message);
       } finally {
@@ -773,8 +872,8 @@
       }
       const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${path}`;
       let sha = undefined;
-      const getRes = await fetch(apiUrl + `?ref=${cfg.branch}`, {
-        headers: { Authorization: `token ${cfg.token}` }
+      const getRes = await fetch(apiUrl + `?ref=${encodeURIComponent(cfg.branch)}`, {
+        headers: authHeaders(cfg.token)
       });
       if (getRes.ok) {
         const json = await getRes.json();
@@ -783,7 +882,7 @@
       const putRes = await fetch(apiUrl, {
         method: "PUT",
         headers: {
-          Authorization: `token ${cfg.token}`,
+          ...authHeaders(cfg.token),
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
@@ -799,10 +898,19 @@
       }
     }
 
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
     async function autoSyncData() {
       const cfg = getGhConfig();
       if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
-        setStatus("Сохранено в браузере. Привяжи ключ, чтобы сохранять на GitHub.");
+        setStatus("Сохранено только в этом браузере. Привяжи ключ, чтобы сохранять на GitHub для всех.");
         return;
       }
       await saveDataToGitHub(true);
@@ -823,30 +931,32 @@
       let image = document.getElementById("itemImage").value.trim();
       const fileInput = document.getElementById("itemFile");
       const btn = document.getElementById("saveItemBtn");
+      const cfg = getGhConfig();
 
       try {
         if (fileInput.files && fileInput.files[0]) {
+          if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
+            throw new Error("Ключ GitHub не привязан: сначала нажми «Привязать ключ», чтобы фото ушло в репозиторий.");
+          }
           const file = fileInput.files[0];
           btn.disabled = true;
           btn.textContent = "Загрузка фото...";
-          const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+          const rawExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const ext = rawExt || "jpg";
           const safeName = `jersey_${Date.now()}.${ext}`;
           const filePath = `img/${safeName}`;
           const base64 = await fileToBase64(file);
 
-          const cfg = getGhConfig();
-          if (cfg && cfg.token && cfg.user && cfg.repo) {
-            await githubPutFile(filePath, base64, `Add image ${safeName}`);
-            image = filePath;
-          } else {
-            image = `data:${file.type};base64,${base64}`;
-          }
+          await githubPutFile(filePath, base64, `Add image ${safeName}`);
+          image = filePath;
         }
 
         if (editingRef) {
           const oldCat = editingRef.category;
           const oldIdx = editingRef.index;
-          const updated = { id: data[oldCat][oldIdx].id, title, image };
+          const prevImg = data[oldCat][oldIdx].image || "";
+          const finalImage = image || (prevImg.startsWith("data:") ? "" : prevImg);
+          const updated = { id: data[oldCat][oldIdx].id, title, image: finalImage };
           if (oldCat === category) {
             data[oldCat][oldIdx] = updated;
           } else {
@@ -873,21 +983,13 @@
       try {
         setStatus("Сохраняю data.json на GitHub...");
         const jsonStr = JSON.stringify(data, null, 2);
-        const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        const base64 = utf8ToBase64(jsonStr);
         await githubPutFile("data.json", base64, "Update data.json");
         setStatus("Готово! data.json обновлён на GitHub (изменения появятся через ~1 мин).");
       } catch (err) {
         setStatus("Ошибка: " + err.message);
         if (!silent) alert(err.message);
       }
-    }
-
-    function downloadJson() {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "data.json";
-      a.click();
     }
 
     loadData();
