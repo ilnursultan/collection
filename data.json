@@ -88,37 +88,42 @@
     {
       "id": "h18",
       "title": "СКА",
-      "image": ""
+      "image": "img/jersey_1797566604608.png"
     },
     {
       "id": "h19",
       "title": "Спартак",
-      "image": ""
+      "image": "img/jersey_1797566612598.png"
     },
     {
       "id": "h20",
       "title": "Металлург",
-      "image": ""
+      "image": "img/jersey_1797566620195.png"
     },
     {
       "id": "h21",
       "title": "Сборная России",
-      "image": ""
+      "image": "img/jersey_1797566629735.png"
     },
     {
       "id": "h22",
       "title": "Матч звёзд КХЛ 2019",
-      "image": ""
+      "image": "img/jersey_1797566639377.png"
     },
     {
       "id": "h23",
       "title": "Матч звёзд КХЛ 2023",
-      "image": ""
+      "image": "img/jersey_1797566646212.png"
     },
     {
       "id": "h24",
       "title": "Матч звёзд КХЛ 2026",
-      "image": ""
+      "image": "img/jersey_1797566652910.png"
+    },
+    {
+      "id": "id_1797566678733",
+      "title": "Матч звезд",
+      "image": "img/jersey_1797566676036.png"
     }
   ],
   "arsenal": [
