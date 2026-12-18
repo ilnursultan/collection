@@ -34,7 +34,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: calc(90px + var(--safe-bottom));
+      padding-bottom: calc(96px + var(--safe-bottom));
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -193,7 +193,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 18px;
       flex-wrap: wrap;
     }
@@ -204,6 +204,14 @@
       text-align: center;
       color: #1f2937;
       letter-spacing: -0.01em;
+    }
+    .section-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0a5c2b;
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
     .add-btn {
       display: none;
@@ -232,11 +240,12 @@
       border: none;
       padding: 0;
       cursor: pointer;
-      transition: transform .15s ease, opacity .15s ease;
+      transition: transform .18s ease, opacity .15s ease;
       content-visibility: auto;
       contain-intrinsic-size: 240px;
       touch-action: pan-y;
     }
+    .card:hover { transform: translateY(-2px); }
     body.edit-mode .card {
       outline: 1px dashed #cbd5e1;
       border-radius: 10px;
@@ -267,43 +276,57 @@
       justify-content: center;
       overflow: hidden;
       background: #ffffff;
-      border-radius: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(17, 24, 39, 0.06);
     }
     .card img {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      padding: 4px;
       pointer-events: none;
       display: block;
       transition: opacity 0.16s ease;
     }
 
-    /* Кнопка переключения фото (лицо/спина) прямо на карточке */
+    /* Аккуратная кнопка-иконка переворота (без цифр 1/2) */
     .card-flip-btn {
       position: absolute;
-      right: 5px;
-      bottom: 5px;
-      height: 22px;
-      min-width: 22px;
-      padding: 0 6px;
+      right: 7px;
+      bottom: 7px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(17, 24, 39, 0.72);
+      border: 1px solid rgba(17, 24, 39, 0.14);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
+      color: #111827;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      justify-content: center;
       cursor: pointer;
       z-index: 3;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
-      transition: transform 0.12s ease, background 0.12s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    .card-flip-btn:active { transform: scale(0.9); background: #16a34a; }
-    .card-flip-btn svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.3; }
+    .card-flip-btn:hover { transform: scale(1.08); background: #fff; }
+    .card-flip-btn:active { transform: scale(0.92); }
+    .card-flip-btn.flipped {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(22, 163, 74, 0.35);
+    }
+    .card-flip-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
     .card-title {
       margin-top: 8px;
@@ -338,9 +361,18 @@
       justify-content: center;
       box-shadow: 0 4px 14px rgba(0,0,0,0.2);
       z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
     }
 
-    /* Полноэкранный просмотр карточки (из eFootball) */
+    /* Полноэкранный просмотр карточки */
     .viewer {
       position: fixed;
       inset: 0;
@@ -569,7 +601,6 @@
     .btn-blue { background: #eff6ff; color: #2563eb; }
 
     .settings-stack { display: flex; flex-direction: column; gap: 8px; }
-
     .visually-hidden-input { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
 
     /* Тост-уведомления */
@@ -607,7 +638,8 @@
       body[data-cols="4"] .card-title { font-size: 9.5px; margin-top: 4px; line-height: 1.15; letter-spacing: -0.01em; }
       body[data-cols="5"] .card-title { font-size: 8.5px; margin-top: 3px; line-height: 1.1; letter-spacing: -0.02em; }
       body[data-cols="4"] .grid, body[data-cols="5"] .grid { gap: 10px 5px; }
-      body[data-cols="4"] .card-flip-btn, body[data-cols="5"] .card-flip-btn { height: 18px; padding: 0 4px; font-size: 9px; right: 3px; bottom: 3px; }
+      .card-flip-btn { width: 24px; height: 24px; right: 5px; bottom: 5px; }
+      .card-flip-btn svg { width: 12px; height: 12px; }
     }
   </style>
 </head>
@@ -670,6 +702,7 @@
     <section class="section">
       <div class="section-header">
         <h2 class="section-title">Коллекция хоккейных джерси</h2>
+        <span class="section-count" id="count-hockey">0</span>
         <button class="add-btn" type="button" onclick="openAddModal('hockey')">+ Добавить</button>
       </div>
       <div class="grid" id="grid-hockey" data-category="hockey"></div>
@@ -678,13 +711,14 @@
     <section class="section">
       <div class="section-header">
         <h2 class="section-title">Коллекция джерси Арсенала</h2>
+        <span class="section-count" id="count-arsenal">0</span>
         <button class="add-btn" type="button" onclick="openAddModal('arsenal')">+ Добавить</button>
       </div>
       <div class="grid" id="grid-arsenal" data-category="arsenal"></div>
     </section>
   </main>
 
-  <button class="to-top" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Наверх">↑</button>
+  <button class="to-top" id="toTopBtn" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Наверх">↑</button>
 
   <!-- Полноэкранный просмотр -->
   <div class="viewer" id="viewer">
@@ -819,7 +853,6 @@
     function imgUrl(path) {
       if (!path) return PLACEHOLDER_IMG;
       if (previewCache[path]) return previewCache[path];
-      if (path.startsWith("data:") || path.startsWith("http")) return path;
       return path;
     }
 
@@ -950,7 +983,6 @@
         } catch (e) {}
       }
 
-      // 1. В режиме редактирования с токеном — читаем напрямую из GitHub API (без кэша Pages)
       if (isEditMode && storedToken) {
         try {
           const res = await fetch(`https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${MANIFEST_PATH}?ref=${GH_BRANCH}&_ts=${Date.now()}`, {
@@ -967,7 +999,6 @@
         } catch (e) {}
       }
 
-      // 2. Для гостей — читаем data.json напрямую с raw.githubusercontent.com или локально
       try {
         const rawRes = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/${GH_BRANCH}/${MANIFEST_PATH}?t=${Date.now()}`, { cache: "no-store" });
         if (rawRes.ok) {
@@ -996,9 +1027,13 @@
 
     function renderCategory(cat) {
       const grid = document.getElementById("grid-" + cat);
+      const countEl = document.getElementById("count-" + cat);
+      const list = data[cat] || [];
+      if (countEl) countEl.textContent = String(list.length);
+
       const frag = document.createDocumentFragment();
 
-      (data[cat] || []).forEach((rawItem, index) => {
+      list.forEach((rawItem, index) => {
         const item = normalizeItem(rawItem);
         data[cat][index] = item;
 
@@ -1009,6 +1044,7 @@
           gridActivePhotoIdx[item.id] = showIdx;
         }
 
+        const isFlipped = imgs.length > 1 && showIdx !== item.mainIndex;
         const card = document.createElement("div");
         card.className = "card";
         card.dataset.category = cat;
@@ -1016,9 +1052,8 @@
         card.dataset.id = item.id;
 
         const flipHtml = imgs.length > 1
-          ? `<button class="card-flip-btn" type="button" title="Перелистнуть фото" onclick="event.stopPropagation(); flipCardPhoto('${cat}', ${index})">
+          ? `<button class="card-flip-btn ${isFlipped ? "flipped" : ""}" type="button" title="Перевернуть карточку" aria-label="Перевернуть карточку" onclick="event.stopPropagation(); flipCardPhoto('${cat}', ${index})">
                <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-               <span>${showIdx + 1}/${imgs.length}</span>
              </button>`
           : "";
 
@@ -1050,9 +1085,12 @@
       gridActivePhotoIdx[item.id] = next;
       const cardEl = document.querySelector(`#grid-${cat} .card[data-id="${item.id}"]`);
       if (cardEl) {
-        cardEl.querySelector("img").src = imgUrl(item.images[next]);
-        const span = cardEl.querySelector(".card-flip-btn span");
-        if (span) span.textContent = `${next + 1}/${item.images.length}`;
+        const img = cardEl.querySelector("img");
+        img.style.opacity = "0.35";
+        img.src = imgUrl(item.images[next]);
+        requestAnimationFrame(() => { img.style.opacity = "1"; });
+        const btn = cardEl.querySelector(".card-flip-btn");
+        if (btn) btn.classList.toggle("flipped", next !== item.mainIndex);
       }
     }
 
@@ -1061,7 +1099,6 @@
       renderCategory("arsenal");
     }
 
-    // Сортировка карточек удержанием (мышь + палец)
     function bindDragSort(grid, cat) {
       const cardEls = grid.querySelectorAll(".card");
       cardEls.forEach((cardEl) => {
@@ -1134,7 +1171,6 @@
       });
     }
 
-    // Сжатие фото перед загрузкой (как в eFootball)
     function processImage(file, maxWidth = 720, quality = 0.86) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1163,7 +1199,6 @@
       });
     }
 
-    // Полноэкранный просмотр + 3D-наклон + свайп карточек
     const viewer = document.getElementById("viewer");
     const viewerCard = document.getElementById("viewerCard");
     const cardGlare = document.getElementById("cardGlare");
@@ -1174,6 +1209,18 @@
         (data[cat] || []).forEach((_, idx) => seq.push({ cat, idx }));
       });
       return seq;
+    }
+
+    function stepViewerCard(delta) {
+      if (!activeViewerRef) return;
+      const seq = getFlatSequence();
+      const cur = seq.findIndex((x) => x.cat === activeViewerRef.cat && x.idx === activeViewerRef.idx);
+      if (cur >= 0 && seq.length > 1) {
+        const next = (cur + delta + seq.length) % seq.length;
+        activeViewerRef = seq[next];
+        viewerVerIdx = data[activeViewerRef.cat][activeViewerRef.idx].mainIndex;
+        renderViewer();
+      }
     }
 
     function renderViewer() {
@@ -1223,6 +1270,13 @@
     document.getElementById("viewerCloseBtn").addEventListener("click", closeViewer);
     viewer.addEventListener("click", (e) => { if (e.target === viewer) closeViewer(); });
 
+    document.addEventListener("keydown", (e) => {
+      if (!viewer.classList.contains("open")) return;
+      if (e.key === "Escape") closeViewer();
+      else if (e.key === "ArrowLeft") stepViewerCard(-1);
+      else if (e.key === "ArrowRight") stepViewerCard(1);
+    });
+
     document.getElementById("versionsBar").addEventListener("click", (e) => {
       const thumb = e.target.closest(".ver-thumb");
       if (!thumb) return;
@@ -1230,7 +1284,6 @@
       renderViewer();
     });
 
-    // Жесты на карточке: 3D-наклон и свайп влево/вправо
     let gStartX = 0, gStartY = 0, gMoveX = 0, gActive = false;
     viewerCard.addEventListener("pointerdown", (e) => {
       gActive = true; gStartX = e.clientX; gStartY = e.clientY; gMoveX = 0;
@@ -1248,26 +1301,16 @@
       cardGlare.style.setProperty("--gx", `${((e.clientX - r.left) / r.width) * 100}%`);
       cardGlare.style.setProperty("--gy", `${((e.clientY - r.top) / r.height) * 100}%`);
     });
-    function endGesture(e) {
+    function endGesture() {
       if (!gActive) return;
       gActive = false;
       viewerCard.classList.remove("tilting");
       viewerCard.style.transform = "";
-      if (Math.abs(gMoveX) > 52 && activeViewerRef) {
-        const seq = getFlatSequence();
-        const cur = seq.findIndex((x) => x.cat === activeViewerRef.cat && x.idx === activeViewerRef.idx);
-        if (cur >= 0 && seq.length > 1) {
-          const next = gMoveX < 0 ? (cur + 1) % seq.length : (cur - 1 + seq.length) % seq.length;
-          activeViewerRef = seq[next];
-          viewerVerIdx = data[activeViewerRef.cat][activeViewerRef.idx].mainIndex;
-          renderViewer();
-        }
-      }
+      if (Math.abs(gMoveX) > 52) stepViewerCard(gMoveX < 0 ? 1 : -1);
     }
     viewerCard.addEventListener("pointerup", endGesture);
     viewerCard.addEventListener("pointercancel", endGesture);
 
-    // Действия с версиями фото в режиме редактирования
     document.getElementById("setMainVerBtn").addEventListener("click", () => {
       if (!activeViewerRef || !isEditMode) return;
       const item = data[activeViewerRef.cat][activeViewerRef.idx];
@@ -1341,7 +1384,6 @@
       showToast("Карточка удалена");
     });
 
-    // Модальные окна
     const backdrop = document.getElementById("backdrop");
     function closeModals() {
       backdrop.classList.remove("open");
@@ -1430,7 +1472,6 @@
       }
     }
 
-    // Секретный вход: 5 кликов по аватарке
     let taps = 0, tapTimer = null;
     document.getElementById("avatarBtn").addEventListener("click", () => {
       taps++;
@@ -1478,7 +1519,6 @@
       showToast("Режим просмотра");
     }
 
-    // Переключатель колонок
     const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
     function applyCols(cols) {
       document.documentElement.style.setProperty("--cols", cols);
@@ -1492,6 +1532,11 @@
     document.querySelectorAll(".col-btn").forEach((btn) => {
       btn.addEventListener("click", () => applyCols(btn.dataset.cols));
     });
+
+    const toTopBtn = document.getElementById("toTopBtn");
+    window.addEventListener("scroll", () => {
+      toTopBtn.classList.toggle("visible", window.scrollY > 320);
+    }, { passive: true });
 
     updateEditUI();
     loadData();
