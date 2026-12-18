@@ -3,194 +3,346 @@
     {
       "id": "h1",
       "title": "Салават Юлаев 23/24",
-      "image": "img/jersey_1797545038944.png"
+      "image": "img/jersey_1797545038944.png",
+      "images": [
+        "img/jersey_1797545038944.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h2",
       "title": "Салават Юлаев 25",
-      "image": "img/jersey_1797545050062.png"
+      "image": "img/jersey_1797545050062.png",
+      "images": [
+        "img/jersey_1797545050062.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h3",
       "title": "Салават Юлаев 25/26",
-      "image": "img/jersey_1797545061023.png"
+      "image": "img/jersey_1797545061023.png",
+      "images": [
+        "img/jersey_1797545061023.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h4",
       "title": "Салават Юлаев 25/26",
-      "image": "img/jersey_1797566523521.png"
+      "image": "img/jersey_1797566523521.png",
+      "images": [
+        "img/jersey_1797566523521.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h5",
       "title": "Салават Юлаев 14/15",
-      "image": "img/jersey_1797566532962.png"
+      "image": "img/jersey_1797566532962.png",
+      "images": [
+        "img/jersey_1797566532962.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h6",
       "title": "Салават Юлаев 15/16",
-      "image": "img/jersey_1797566540301.png"
+      "image": "img/jersey_1797566540301.png",
+      "images": [
+        "img/jersey_1797566540301.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h7",
       "title": "Сибирь",
-      "image": "img/jersey_1797566550810.png"
+      "image": "img/jersey_1797566550810.png",
+      "images": [
+        "img/jersey_1797566550810.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h8",
       "title": "Трактор",
-      "image": "img/jersey_1797566561442.png"
+      "image": "img/jersey_1797566561442.png",
+      "images": [
+        "img/jersey_1797566561442.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "id_1797614996363",
       "title": "Автомобилист",
-      "image": "img/jersey_1797614993376.png"
+      "image": "img/jersey_1797614993376.png",
+      "images": [
+        "img/jersey_1797614993376.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h9",
       "title": "Ак Барс",
-      "image": "img/jersey_1797566570934.png"
+      "image": "img/jersey_1797566570934.png",
+      "images": [
+        "img/jersey_1797566570934.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h10",
       "title": "Ак Барс",
-      "image": "img/jersey_1797566580477.png"
+      "image": "img/jersey_1797566580477.png",
+      "images": [
+        "img/jersey_1797566580477.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h11",
       "title": "Торпедо",
-      "image": "img/jersey_1797566590553.png"
+      "image": "img/jersey_1797566590553.png",
+      "images": [
+        "img/jersey_1797566590553.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h12",
       "title": "Авангард",
-      "image": "img/jersey_1797614928415.png"
+      "image": "img/jersey_1797614928415.png",
+      "images": [
+        "img/jersey_1797614928415.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "id_1797614982624",
       "title": "Авангард",
-      "image": "img/jersey_1797614979558.png"
+      "image": "img/jersey_1797614979558.png",
+      "images": [
+        "img/jersey_1797614979558.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h13",
       "title": "Динамо Москва",
-      "image": "img/jersey_1797614938552.png"
+      "image": "img/jersey_1797614938552.png",
+      "images": [
+        "img/jersey_1797614938552.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h14",
       "title": "Амур",
-      "image": "img/jersey_1797614946212.png"
+      "image": "img/jersey_1797614946212.png",
+      "images": [
+        "img/jersey_1797614946212.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h15",
       "title": "Адмирал",
-      "image": "img/jersey_1797614953296.png"
+      "image": "img/jersey_1797614953296.png",
+      "images": [
+        "img/jersey_1797614953296.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h16",
       "title": "Адмирал",
-      "image": "img/jersey_1797614962709.png"
+      "image": "img/jersey_1797614962709.png",
+      "images": [
+        "img/jersey_1797614962709.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h17",
       "title": "Динамо Минск",
-      "image": "img/jersey_1797566596722.png"
+      "image": "img/jersey_1797566596722.png",
+      "images": [
+        "img/jersey_1797566596722.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h18",
       "title": "СКА",
-      "image": "img/jersey_1797566604608.png"
+      "image": "img/jersey_1797566604608.png",
+      "images": [
+        "img/jersey_1797566604608.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h19",
       "title": "Спартак",
-      "image": "img/jersey_1797566612598.png"
+      "image": "img/jersey_1797566612598.png",
+      "images": [
+        "img/jersey_1797566612598.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h20",
       "title": "Металлург",
-      "image": "img/jersey_1797566620195.png"
+      "image": "img/jersey_1797566620195.png",
+      "images": [
+        "img/jersey_1797566620195.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h21",
       "title": "Сборная России",
-      "image": "img/jersey_1797566629735.png"
+      "image": "img/jersey_1797566629735.png",
+      "images": [
+        "img/jersey_1797566629735.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h22",
       "title": "Матч звёзд 2017",
-      "image": "img/jersey_1797566639377.png"
+      "image": "img/jersey_1797566639377.png",
+      "images": [
+        "img/jersey_1797566639377.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h23",
       "title": "Матч звёзд 2019",
-      "image": "img/jersey_1797566646212.png"
+      "image": "img/jersey_1797566646212.png",
+      "images": [
+        "img/jersey_1797566646212.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "h24",
       "title": "Матч звёзд 2019",
-      "image": "img/jersey_1797566652910.png"
+      "image": "img/jersey_1797566652910.png",
+      "images": [
+        "img/jersey_1797566652910.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "id_1797566678733",
       "title": "Матч звезд 2023",
-      "image": "img/jersey_1797566676036.png"
+      "image": "img/jersey_1797566676036.png",
+      "images": [
+        "img/jersey_1797566676036.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "id_1797566687140",
       "title": "Матч звезд 2026",
-      "image": "img/jersey_1797566684122.png"
+      "image": "img/jersey_1797566684122.png",
+      "images": [
+        "img/jersey_1797566684122.png"
+      ],
+      "mainIndex": 0
     }
   ],
   "arsenal": [
     {
       "id": "a1",
       "title": "Арсенал 92-94",
-      "image": "img/jersey_1797566695510.png"
+      "image": "img/jersey_1797566695510.png",
+      "images": [
+        "img/jersey_1797566695510.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a2",
       "title": "Арсенал 05-06",
-      "image": "img/jersey_1797566719756.png"
+      "image": "img/jersey_1797566719756.png",
+      "images": [
+        "img/jersey_1797566719756.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a3",
       "title": "Арсенал 08-10",
-      "image": "img/jersey_1797566736070.png"
+      "image": "img/jersey_1797566736070.png",
+      "images": [
+        "img/jersey_1797566736070.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a4",
-      "title": "Арсенал 24/25 (3rd)",
-      "image": "img/jersey_1797566743043.png"
+      "title": "Арсенал 08-09",
+      "image": "img/jersey_1797566743043.png",
+      "images": [
+        "img/jersey_1797566743043.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a5",
       "title": "Арсенал 25/26",
-      "image": "img/jersey_1797566749353.png"
+      "image": "img/jersey_1797566749353.png",
+      "images": [
+        "img/jersey_1797566749353.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a6",
       "title": "Арсенал 25/26 (Away)",
-      "image": "img/jersey_1797566755464.png"
+      "image": "img/jersey_1797566755464.png",
+      "images": [
+        "img/jersey_1797566755464.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a7",
       "title": "Арсенал 25/26 (3rd)",
-      "image": "img/jersey_1797566763515.png"
+      "image": "img/jersey_1797566763515.png",
+      "images": [
+        "img/jersey_1797566763515.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "a8",
       "title": "Арсенал 26/27",
-      "image": "img/jersey_1797566774497.png"
+      "image": "img/jersey_1797566774497.png",
+      "images": [
+        "img/jersey_1797566774497.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "id_1797566787702",
       "title": "Арсенал",
-      "image": "img/jersey_1797566785627.png"
+      "image": "img/jersey_1797566785627.png",
+      "images": [
+        "img/jersey_1797566785627.png"
+      ],
+      "mainIndex": 0
     },
     {
       "id": "id_1797566803154",
       "title": "Арсенал",
-      "image": "img/jersey_1797566800418.png"
+      "image": "img/jersey_1797566800418.png",
+      "images": [
+        "img/jersey_1797566800418.png"
+      ],
+      "mainIndex": 0
     }
   ]
 }
