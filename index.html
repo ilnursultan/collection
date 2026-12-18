@@ -240,12 +240,11 @@
       border: none;
       padding: 0;
       cursor: pointer;
-      transition: transform .18s ease, opacity .15s ease;
+      transition: opacity .15s ease;
       content-visibility: auto;
       contain-intrinsic-size: 240px;
       touch-action: pan-y;
     }
-    .card:hover { transform: translateY(-2px); }
     body.edit-mode .card {
       outline: 1px dashed #cbd5e1;
       border-radius: 10px;
@@ -276,14 +275,14 @@
       justify-content: center;
       overflow: hidden;
       background: #ffffff;
-      border-radius: 10px;
-      border: 1px solid rgba(17, 24, 39, 0.06);
+      border: none;
+      border-radius: 0;
     }
     .card img {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      padding: 4px;
+      padding: 0;
       pointer-events: none;
       display: block;
       transition: opacity 0.16s ease;
