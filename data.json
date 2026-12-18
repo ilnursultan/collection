@@ -124,23 +124,28 @@
       "id": "id_1797566678733",
       "title": "Матч звезд",
       "image": "img/jersey_1797566676036.png"
+    },
+    {
+      "id": "id_1797566687140",
+      "title": "Матч звезд",
+      "image": "img/jersey_1797566684122.png"
     }
   ],
   "arsenal": [
     {
       "id": "a1",
       "title": "Арсенал 18/19",
-      "image": ""
+      "image": "img/jersey_1797566695510.png"
     },
     {
       "id": "a2",
       "title": "Арсенал 19/20",
-      "image": ""
+      "image": "img/jersey_1797566719756.png"
     },
     {
       "id": "a3",
       "title": "Арсенал 24/25",
-      "image": ""
+      "image": "img/jersey_1797566736070.png"
     },
     {
       "id": "a4",
