@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Коллекция джерси — @ilnurkhan</title>
   <link rel="icon" type="image/png" sizes="512x512" href="assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #ffffff;
@@ -18,20 +19,24 @@
       --muted: #6b7280;
       --border: #e5e7eb;
       --accent: #0a5c2b;
+      --lime: #22c55e;
       --danger: #dc2626;
       --cols: 4;
       --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-heading: 'Rubik', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 80px;
+      padding-bottom: calc(90px + var(--safe-bottom));
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     /* Баннер с видео */
@@ -44,10 +49,44 @@
     }
     .banner-video {
       position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
     }
+
+    /* Бейдж режима редактирования и синхронизации */
+    .sync-badge {
+      position: fixed;
+      top: calc(12px + var(--safe-top));
+      right: 14px;
+      z-index: 45;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+    }
+    .sync-badge.visible { display: inline-flex; }
+    .sync-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.8);
+    }
+    .sync-dot.syncing { background: #facc15; box-shadow: none; animation: pulse 0.8s infinite alternate; }
+    .sync-dot.error { background: #ef4444; box-shadow: none; }
+    @keyframes pulse { from { opacity: 0.35; } to { opacity: 1; } }
 
     /* Шапка профиля */
     .profile {
@@ -63,8 +102,9 @@
       z-index: 2;
       cursor: pointer;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease;
     }
+    .avatar-wrap:active { transform: scale(0.94); }
     .avatar {
       width: 108px;
       height: 108px;
@@ -72,7 +112,7 @@
       object-fit: cover;
       border: 4px solid #ffffff;
       box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-      background: #1e3a8a;
+      background: #0a5c2b;
       display: block;
     }
     .username {
@@ -106,47 +146,10 @@
     .social-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
     .social-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-    /* Панель администратора */
-    .admin-bar {
-      display: none;
-      max-width: 980px;
-      margin: 12px 16px 0;
-      padding: 12px 16px;
-      background: #111827;
-      color: #fff;
-      border-radius: 12px;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 14px;
-    }
-    @media (min-width: 1012px) {
-      .admin-bar { margin: 12px auto 0; }
-    }
-    body.edit-mode .admin-bar { display: flex; }
-    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      font-family: var(--font-body);
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity .15s;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn-green { background: #22c55e; color: #052e16; }
-    .btn-blue { background: #3b82f6; color: #fff; }
-    .btn-gray { background: #374151; color: #fff; }
-    .btn-red { background: var(--danger); color: #fff; }
-    .admin-status { width: 100%; font-size: 12px; color: #9ca3af; }
-
     /* Переключатель сетки */
     .controls {
       max-width: 1120px;
-      margin: 16px auto 8px;
+      margin: 14px auto 6px;
       padding: 0 16px;
       display: flex;
       justify-content: center;
@@ -185,15 +188,13 @@
       margin: 0 auto;
       padding: 0 16px;
     }
-    .section {
-      margin-top: 32px;
-    }
+    .section { margin-top: 30px; }
     .section-header {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
     .section-title {
@@ -204,8 +205,19 @@
       color: #1f2937;
       letter-spacing: -0.01em;
     }
-    .add-btn { display: none; }
-    body.edit-mode .add-btn { display: inline-block; }
+    .add-btn {
+      display: none;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #16a34a;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22,163,74,0.28);
+    }
+    body.edit-mode .add-btn { display: inline-flex; align-items: center; gap: 4px; }
 
     /* Сетка карточек */
     .grid {
@@ -219,25 +231,35 @@
       background: transparent;
       border: none;
       padding: 0;
-      transition: transform .15s;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .15s ease;
       content-visibility: auto;
       contain-intrinsic-size: 240px;
+      touch-action: pan-y;
     }
     body.edit-mode .card {
-      outline: 1px dashed #9ca3af;
+      outline: 1px dashed #cbd5e1;
       border-radius: 10px;
-      padding: 6px;
-      cursor: grab;
-      touch-action: none;
+      padding: 5px;
     }
-    .card.dragging {
-      opacity: 0.45;
-      transform: scale(0.96);
+    .card.dragging-source { opacity: 0.25; transform: scale(0.95); }
+    .card.drop-target { outline: 2px solid #22c55e; transform: scale(1.03); }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      border: 2px solid #22c55e;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+      transform: scale(1.06);
     }
-    .card.drag-over {
-      outline: 2px solid #22c55e;
-    }
+    .drag-ghost img { width: 100%; height: auto; display: block; }
+
     .card-img-wrap {
+      position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
       display: flex;
@@ -245,6 +267,7 @@
       justify-content: center;
       overflow: hidden;
       background: #ffffff;
+      border-radius: 8px;
     }
     .card img {
       width: 100%;
@@ -252,9 +275,36 @@
       object-fit: contain;
       pointer-events: none;
       display: block;
+      transition: opacity 0.16s ease;
     }
 
-    /* Адаптивный размер подписей под количество колонок */
+    /* Кнопка переключения фото (лицо/спина) прямо на карточке */
+    .card-flip-btn {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      height: 22px;
+      min-width: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .card-flip-btn:active { transform: scale(0.9); background: #16a34a; }
+    .card-flip-btn svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.3; }
+
     .card-title {
       margin-top: 8px;
       font-family: var(--font-heading);
@@ -270,90 +320,281 @@
     body[data-cols="4"] .card-title { font-size: 13px; }
     body[data-cols="5"] .card-title { font-size: 11.5px; margin-top: 6px; }
 
-    .card-controls {
-      display: none;
-      position: absolute;
-      top: 4px; right: 4px;
-      gap: 4px;
-      z-index: 3;
-    }
-    body.edit-mode .card-controls { display: flex; }
-    .mini-btn {
-      width: 24px; height: 24px;
-      border-radius: 6px;
-      border: none;
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .mini-edit { background: rgba(59,130,246,0.92); }
-    .mini-del { background: rgba(220,38,38,0.92); }
-
     /* Кнопка Наверх */
     .to-top {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
+      right: 16px;
+      bottom: calc(16px + var(--safe-bottom));
       width: 44px;
       height: 44px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: none;
-      background: rgba(75,85,99,0.85);
+      background: rgba(55,65,81,0.88);
       color: #fff;
       font-size: 20px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      z-index: 30;
     }
 
-    /* Модальные окна */
-    .modal-backdrop {
+    /* Полноэкранный просмотр карточки (из eFootball) */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 14, 12, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 950px;
+      padding: calc(18px + var(--safe-top)) 16px calc(22px + var(--safe-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .viewer.open { opacity: 1; pointer-events: auto; }
+
+    .viewer-close {
+      position: absolute;
+      top: calc(14px + var(--safe-top));
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewer-card {
+      position: relative;
+      width: min(82vw, 330px);
+      max-height: 54dvh;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 26px 64px rgba(0,0,0,0.75);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      touch-action: none;
+      opacity: 0;
+      transform: scale(0.94) translateY(6px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .viewer.open .viewer-card { opacity: 1; transform: scale(1) translateY(0); }
+    .viewer-card.tilting { transition: none; }
+    .viewer-card img {
+      width: 100%;
+      height: auto;
+      max-height: 54dvh;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 14px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 20%), rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 55%);
+    }
+    .viewer-card.tilting .card-glare { opacity: 1; }
+
+    .viewer-title {
+      color: #f9fafb;
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 500;
+      text-align: center;
+      margin-bottom: 10px;
+      max-width: 90vw;
+    }
+
+    .versions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-width: 360px;
+      margin-bottom: 12px;
+    }
+    .versions-bar.hidden { display: none; }
+    .ver-thumb {
+      position: relative;
+      width: 46px;
+      height: 60px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .ver-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ver-thumb.previewing { border-color: #22c55e; transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(34,197,94,0.35); }
+    .ver-main-dot {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
       display: none;
+    }
+    .ver-thumb.is-main .ver-main-dot { display: block; }
+
+    .viewer-edit-bar {
+      display: none;
+      gap: 8px;
+      width: min(88vw, 350px);
+      margin-bottom: 8px;
+    }
+    .viewer.open .viewer-edit-bar.visible { display: flex; }
+
+    .v-btn-sm {
+      flex: 1;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(34,197,94,0.4);
+      background: rgba(34,197,94,0.16);
+      color: #4ade80;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .v-btn-sm.set-main { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; }
+    .v-btn-sm.set-main.active-main { border-color: #22c55e; background: #22c55e; color: #052e16; }
+    .v-btn-sm.del-ver { flex: 0 0 auto; padding: 0 12px; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.14); color: #f87171; }
+    .v-btn-sm.del-ver[disabled] { opacity: 0.35; pointer-events: none; }
+
+    .viewer-actions {
+      display: none;
+      gap: 10px;
+      width: min(88vw, 350px);
+    }
+    .viewer.open .viewer-actions.visible { display: flex; }
+    .v-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .v-btn.danger { color: #f87171; border-color: rgba(239,68,68,0.32); background: rgba(239,68,68,0.14); }
+
+    /* Модальные окна и шторки */
+    .backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
-    .modal-backdrop.open { display: flex; }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
     .modal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -46%) scale(0.96);
+      width: min(92vw, 420px);
       background: #fff;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 20px;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
     }
-    .modal h3 { font-family: var(--font-heading); margin-bottom: 14px; font-size: 18px; }
+    .modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+    .modal h3 { font-family: var(--font-heading); margin-bottom: 14px; font-size: 18px; color: #111827; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #374151; }
     .field input, .field select {
       font-family: var(--font-body);
       width: 100%;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 14px;
+      outline: none;
     }
-    .field-hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-      line-height: 1.4;
+    .field input:focus, .field select:focus { border-color: #16a34a; }
+    .field-hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .btn {
+      font-family: var(--font-body);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-gray { background: #f3f4f6; color: #374151; }
+    .btn-red { background: #fee2e2; color: #dc2626; }
+    .btn-blue { background: #eff6ff; color: #2563eb; }
+
+    .settings-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .visually-hidden-input { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+
+    /* Тост-уведомления */
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #111827;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Мобильная адаптация */
     @media (max-width: 600px) {
@@ -361,22 +602,21 @@
       .container { padding: 0 10px; }
       .section-title { font-size: 19px; }
       .grid { gap: 14px 8px; }
-
       body[data-cols="2"] .card-title { font-size: 13px; margin-top: 6px; }
       body[data-cols="3"] .card-title { font-size: 11px; margin-top: 5px; line-height: 1.2; }
       body[data-cols="4"] .card-title { font-size: 9.5px; margin-top: 4px; line-height: 1.15; letter-spacing: -0.01em; }
       body[data-cols="5"] .card-title { font-size: 8.5px; margin-top: 3px; line-height: 1.1; letter-spacing: -0.02em; }
-
-      body[data-cols="4"] .grid,
-      body[data-cols="5"] .grid { gap: 10px 5px; }
-      body[data-cols="4"] .card-controls,
-      body[data-cols="5"] .card-controls { top: 2px; right: 2px; gap: 2px; }
-      body[data-cols="4"] .mini-btn,
-      body[data-cols="5"] .mini-btn { width: 20px; height: 20px; font-size: 10px; }
+      body[data-cols="4"] .grid, body[data-cols="5"] .grid { gap: 10px 5px; }
+      body[data-cols="4"] .card-flip-btn, body[data-cols="5"] .card-flip-btn { height: 18px; padding: 0 4px; font-size: 9px; right: 3px; bottom: 3px; }
     }
   </style>
 </head>
 <body data-cols="4">
+
+  <button class="sync-badge" id="editBadge" type="button">
+    <span class="sync-dot" id="ghDot"></span>
+    <span id="ghLabel">EDIT</span>
+  </button>
 
   <!-- Шапка с видео -->
   <div class="banner">
@@ -387,57 +627,41 @@
 
   <!-- Профиль -->
   <div class="profile">
-    <div class="avatar-wrap" id="avatarBtn" title="ilnurkhan">
+    <div class="avatar-wrap" id="avatarBtn" title="@ilnurkhan">
       <img src="avatar.jpg" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%230a5c2b%22/><text x=%2250%25%22 y=%2254%25%22 font-size=%2246%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-family=%22Arial%22>IK</text></svg>'" alt="ilnurkhan" class="avatar">
     </div>
     <div class="username">@ilnurkhan</div>
 
     <div class="socials">
-      <!-- VK -->
       <a class="social-btn" href="https://vk.com/ilnurkhan" target="_blank" rel="noopener" aria-label="VK">
         <svg viewBox="0 0 24 24"><path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.587-1.496c.596-.19 1.362 1.26 2.174 1.816.613.42 1.078.328 1.078.328l2.167-.03s1.133-.07.596-.964c-.044-.073-.313-.662-1.612-1.872-1.36-1.266-1.178-1.061.46-3.25.996-1.333 1.394-2.147 1.27-2.495-.119-.332-.85-.244-.85-.244l-2.44.015s-.181-.025-.316.056c-.131.079-.216.263-.216.263s-.387 1.032-.903 1.91c-1.088 1.852-1.524 1.95-1.701 1.835-.414-.268-.311-1.077-.311-1.651 0-1.795.272-2.543-.529-2.736-.266-.064-.462-.106-1.142-.113-.873-.009-1.612.003-2.031.208-.278.136-.492.44-.361.458.161.021.526.098.72.362.25.341.241 1.106.241 1.106s.144 2.104-.336 2.365c-.329.179-.781-.186-1.751-1.864-.497-.86-.872-1.811-.872-1.811s-.072-.177-.202-.272c-.156-.115-.375-.152-.375-.152l-2.318.015s-.348.01-.476.161c-.114.135-.009.414-.009.414s1.814 4.248 3.868 6.389c1.883 1.964 4.022 1.835 4.022 1.835h.969z"/></svg>
       </a>
-      <!-- Telegram -->
       <a class="social-btn" href="https://t.me/ilnurkhan" target="_blank" rel="noopener" aria-label="Telegram">
         <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
       </a>
-      <!-- TikTok -->
       <a class="social-btn" href="https://www.tiktok.com/@ilnurkhan" target="_blank" rel="noopener" aria-label="TikTok">
         <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
       </a>
-      <!-- X / Twitter -->
       <a class="social-btn" href="https://x.com/ilnurkhan" target="_blank" rel="noopener" aria-label="X">
         <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <!-- Телефон -->
       <a class="social-btn" href="tel:+79374722122" aria-label="Телефон">
         <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
       </a>
-      <!-- Почта -->
       <a class="social-btn" href="mailto:ilnurkhan@ya.ru" aria-label="Почта">
         <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
       </a>
     </div>
   </div>
 
-  <!-- Скрытая панель редактирования (5 кликов по аве) -->
-  <div class="admin-bar" id="adminBar">
-    <strong>Режим редактирования</strong>
-    <div class="admin-actions">
-      <button class="btn btn-blue" onclick="openGithubModal()">Привязать ключ</button>
-      <button class="btn btn-red" onclick="toggleEditMode(false)">Выйти</button>
-    </div>
-    <div class="admin-status" id="adminStatus">Удерживай карточку и перетаскивай для сортировки. Изменения сохраняются на GitHub автоматически.</div>
-  </div>
-
   <!-- Переключатель сетки -->
   <div class="controls">
     <span>Отображать в ряд:</span>
     <div class="col-switch" id="colSwitch">
-      <button class="col-btn" data-cols="2">2</button>
-      <button class="col-btn" data-cols="3">3</button>
-      <button class="col-btn active" data-cols="4">4</button>
-      <button class="col-btn" data-cols="5">5</button>
+      <button class="col-btn" data-cols="2" type="button">2</button>
+      <button class="col-btn" data-cols="3" type="button">3</button>
+      <button class="col-btn active" data-cols="4" type="button">4</button>
+      <button class="col-btn" data-cols="5" type="button">5</button>
     </div>
   </div>
 
@@ -446,7 +670,7 @@
     <section class="section">
       <div class="section-header">
         <h2 class="section-title">Коллекция хоккейных джерси</h2>
-        <button class="btn btn-green add-btn" onclick="openItemModal('hockey')">+ Добавить джерси</button>
+        <button class="add-btn" type="button" onclick="openAddModal('hockey')">+ Добавить</button>
       </div>
       <div class="grid" id="grid-hockey" data-category="hockey"></div>
     </section>
@@ -454,100 +678,97 @@
     <section class="section">
       <div class="section-header">
         <h2 class="section-title">Коллекция джерси Арсенала</h2>
-        <button class="btn btn-green add-btn" onclick="openItemModal('arsenal')">+ Добавить джерси</button>
+        <button class="add-btn" type="button" onclick="openAddModal('arsenal')">+ Добавить</button>
       </div>
       <div class="grid" id="grid-arsenal" data-category="arsenal"></div>
     </section>
   </main>
 
-  <!-- Кнопка Наверх -->
-  <button class="to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Наверх">↑</button>
+  <button class="to-top" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Наверх">↑</button>
 
-  <!-- Модальное окно добавления/редактирования джерси -->
-  <div class="modal-backdrop" id="itemModal">
-    <div class="modal">
-      <h3 id="itemModalTitle">Добавить джерси</h3>
-      <div class="field">
-        <label>Категория</label>
-        <select id="itemCategory">
-          <option value="hockey">Хоккейные джерси</option>
-          <option value="arsenal">Джерси Арсенала</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Название</label>
-        <input type="text" id="itemTitle" placeholder="Например: Салават Юлаев 23/24">
-      </div>
-      <div class="field">
-        <label>Загрузить фото (в папку img/ на GitHub)</label>
-        <input type="file" id="itemFile" accept="image/*">
-      </div>
-      <div class="field">
-        <label>Или путь к файлу в репозитории / ссылка</label>
-        <input type="text" id="itemImage" placeholder="img/jersey.jpg или https://...">
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-gray" onclick="closeModal('itemModal')">Отмена</button>
-        <button class="btn btn-green" id="saveItemBtn" onclick="saveItem()">Сохранить</button>
-      </div>
+  <!-- Полноэкранный просмотр -->
+  <div class="viewer" id="viewer">
+    <button class="viewer-close" id="viewerCloseBtn" type="button" aria-label="Закрыть">×</button>
+    <div class="viewer-card" id="viewerCard">
+      <img id="viewerImg" src="" alt="" />
+      <div class="card-glare" id="cardGlare"></div>
+    </div>
+    <div class="viewer-title" id="viewerTitle"></div>
+    <div class="versions-bar hidden" id="versionsBar"></div>
+
+    <div class="viewer-edit-bar" id="viewerEditBar">
+      <label class="v-btn-sm" for="extraPhotosInput">+ Фото</label>
+      <button class="v-btn-sm set-main" id="setMainVerBtn" type="button">На сайт</button>
+      <button class="v-btn-sm del-ver" id="delVerBtn" type="button">Уд. фото</button>
+    </div>
+
+    <div class="viewer-actions" id="viewerActions">
+      <button class="v-btn" id="viewerEditBtn" type="button">Редактировать</button>
+      <button class="v-btn danger" id="viewerDelBtn" type="button">Удалить</button>
     </div>
   </div>
 
-  <!-- Модальное окно привязки ТОЛЬКО по ключу GitHub -->
-  <div class="modal-backdrop" id="githubModal">
-    <div class="modal">
-      <h3>Привязка GitHub по ключу</h3>
-      <div class="field">
-        <label>GitHub Personal Access Token</label>
-        <input type="password" id="ghToken" placeholder="ghp_... или github_pat_...">
-        <div class="field-hint">
-          Привязка настроена на репозиторий <b>ilnursultan/collection</b>. Введи токен с доступом <b>Contents: Read and write</b> — он сохранится только в твоём браузере.
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-gray" onclick="closeModal('githubModal')">Отмена</button>
-        <button class="btn btn-green" id="saveGhBtn" onclick="saveGithubKey()">Подключить</button>
-      </div>
+  <input class="visually-hidden-input" type="file" id="extraPhotosInput" accept="image/*" multiple />
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Модалка добавления/редактирования карточки -->
+  <div class="modal" id="itemModal">
+    <h3 id="itemModalTitle">Добавить джерси</h3>
+    <div class="field">
+      <label>Категория</label>
+      <select id="itemCategory">
+        <option value="hockey">Хоккейные джерси</option>
+        <option value="arsenal">Джерси Арсенала</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Название</label>
+      <input type="text" id="itemTitle" placeholder="Например: Салават Юлаев 23/24" />
+    </div>
+    <div class="field">
+      <label id="itemFilesLabel">Фото (можно выбрать сразу несколько: лицо, спина)</label>
+      <input type="file" id="itemFiles" accept="image/*" multiple />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gray" type="button" onclick="closeModals()">Отмена</button>
+      <button class="btn btn-green" type="button" id="saveItemBtn" onclick="saveItemForm()">Сохранить</button>
     </div>
   </div>
+
+  <!-- Модалка настроек и ключа GitHub -->
+  <div class="modal" id="settingsModal">
+    <h3>Управление базой GitHub</h3>
+    <div class="field">
+      <label>GitHub Personal Access Token</label>
+      <input type="password" id="ghTokenInput" autocomplete="off" placeholder="github_pat_... или ghp_..." />
+      <div class="field-hint">
+        Репозиторий: <b>ilnursultan/collection</b>. Токен с правом <b>Contents: Read and write</b> сохраняется только в твоём браузере.
+      </div>
+    </div>
+    <div class="settings-stack">
+      <button class="btn btn-green" type="button" onclick="saveGithubToken()">Сохранить токен и синхронизировать</button>
+      <button class="btn btn-blue" type="button" onclick="forcePullFromGitHub()">Перезагрузить базу с GitHub</button>
+      <button class="btn btn-red" type="button" onclick="exitEditMode()">Выйти из режима редактирования</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
+    const GH_USER = "ilnursultan";
+    const GH_REPO = "collection";
+    const GH_BRANCH = "main";
+    const MANIFEST_PATH = "data.json";
+
     const DEFAULT_DATA = {
       hockey: [
-        { id: "h1", title: "Салават Юлаев 23/24", image: "" },
-        { id: "h2", title: "Салават Юлаев 22/23", image: "" },
-        { id: "h3", title: "Салават Юлаев 24", image: "" },
-        { id: "h4", title: "Салават Юлаев 25/26", image: "" },
-        { id: "h5", title: "Салават Юлаев 14/15", image: "" },
-        { id: "h6", title: "Салават Юлаев 15/16", image: "" },
-        { id: "h7", title: "Сибирь", image: "" },
-        { id: "h8", title: "Трактор", image: "" },
-        { id: "h9", title: "Ак Барс", image: "" },
-        { id: "h10", title: "Ак Барс (белая)", image: "" },
-        { id: "h11", title: "Торпедо", image: "" },
-        { id: "h12", title: "Авангард", image: "" },
-        { id: "h13", title: "Динамо Москва", image: "" },
-        { id: "h14", title: "Амур", image: "" },
-        { id: "h15", title: "Адмирал", image: "" },
-        { id: "h16", title: "Адмирал (белая)", image: "" },
-        { id: "h17", title: "Динамо Минск", image: "" },
-        { id: "h18", title: "СКА", image: "" },
-        { id: "h19", title: "Спартак", image: "" },
-        { id: "h20", title: "Металлург", image: "" },
-        { id: "h21", title: "Сборная России", image: "" },
-        { id: "h22", title: "Матч звёзд КХЛ 2019", image: "" },
-        { id: "h23", title: "Матч звёзд КХЛ 2023", image: "" },
-        { id: "h24", title: "Матч звёзд КХЛ 2026", image: "" }
+        { id: "h1", title: "Салават Юлаев 23/24", image: "", images: [], mainIndex: 0 },
+        { id: "h2", title: "Салават Юлаев 22/23", image: "", images: [], mainIndex: 0 },
+        { id: "h3", title: "Салават Юлаев 24", image: "", images: [], mainIndex: 0 }
       ],
       arsenal: [
-        { id: "a1", title: "Арсенал 18/19", image: "" },
-        { id: "a2", title: "Арсенал 19/20", image: "" },
-        { id: "a3", title: "Арсенал 24/25", image: "" },
-        { id: "a4", title: "Арсенал 24/25 (3rd)", image: "" },
-        { id: "a5", title: "Арсенал 25/26", image: "" },
-        { id: "a6", title: "Арсенал 25/26 (Away)", image: "" },
-        { id: "a7", title: "Арсенал 25/26 (3rd)", image: "" },
-        { id: "a8", title: "Арсенал 26/27", image: "" }
+        { id: "a1", title: "Арсенал 18/19", image: "", images: [], mainIndex: 0 },
+        { id: "a2", title: "Арсенал 24/25", image: "", images: [], mainIndex: 0 }
       ]
     };
 
@@ -560,243 +781,46 @@
     );
 
     let data = structuredClone(DEFAULT_DATA);
-    let editMode = false;
+    let isEditMode = localStorage.getItem("ilnurkhan_edit_mode") === "1";
+    let storedToken = localStorage.getItem("ilnurkhan_gh_token") || "";
     let editingRef = null;
-    let dragInfo = null;
+    let activeViewerRef = null;
+    let viewerVerIdx = 0;
+    let isDraggingCard = false;
+    const gridActivePhotoIdx = Object.create(null);
     const previewCache = Object.create(null);
     let syncQueue = Promise.resolve();
 
-    function hasAnyImages(obj) {
-      if (!obj) return false;
-      const all = [...(obj.hockey || []), ...(obj.arsenal || [])];
-      return all.some(x => x && typeof x.image === "string" && x.image.trim() !== "");
-    }
-
-    async function loadData() {
-      let localObj = null;
-      const saved = localStorage.getItem("ilnurkhan_jerseys");
-      if (saved) {
-        try { localObj = JSON.parse(saved); } catch (e) {}
+    function normalizeItem(item) {
+      let imgs = [];
+      if (Array.isArray(item.images) && item.images.length > 0) {
+        imgs = item.images.filter(Boolean).map(String);
+      } else if (item.image && typeof item.image === "string") {
+        imgs = [item.image];
       }
-
-      try {
-        const res = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
-        if (res.ok) {
-          const remote = await res.json();
-          if (remote && (Array.isArray(remote.hockey) || Array.isArray(remote.arsenal))) {
-            if (!hasAnyImages(remote) && hasAnyImages(localObj)) {
-              data = localObj;
-              renderAll();
-              return;
-            }
-            data = remote;
-            saveLocal();
-            renderAll();
-            return;
-          }
-        }
-      } catch (e) {}
-
-      if (localObj) {
-        data = localObj;
-      }
-      renderAll();
+      let mainIdx = Number.isInteger(item.mainIndex) ? item.mainIndex : 0;
+      if (mainIdx < 0 || mainIdx >= imgs.length) mainIdx = 0;
+      return {
+        id: item.id || ("id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+        title: String(item.title || "Без названия"),
+        image: imgs[mainIdx] || "",
+        images: imgs,
+        mainIndex: mainIdx
+      };
     }
 
-    function saveLocal() {
-      try {
-        localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
-      } catch (e) {}
+    function normalizeData(raw) {
+      return {
+        hockey: Array.isArray(raw?.hockey) ? raw.hockey.map(normalizeItem) : [],
+        arsenal: Array.isArray(raw?.arsenal) ? raw.arsenal.map(normalizeItem) : []
+      };
     }
 
-    function setStatus(msg) {
-      document.getElementById("adminStatus").textContent = msg;
-    }
-
-    function moveCard(cat, fromIdx, toIdx) {
-      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
-      const arr = data[cat];
-      if (!arr || !arr[fromIdx] || !arr[toIdx]) return;
-      const [moved] = arr.splice(fromIdx, 1);
-      arr.splice(toIdx, 0, moved);
-      saveLocal();
-      renderCategory(cat);
-      autoSyncData();
-    }
-
-    function renderCategory(cat) {
-      const grid = document.getElementById("grid-" + cat);
-      const fragment = document.createDocumentFragment();
-
-      (data[cat] || []).forEach((item, index) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.draggable = editMode;
-        card.dataset.category = cat;
-        card.dataset.index = index;
-
-        const rawImg = (item.image || "").trim();
-        const imgSrc = previewCache[rawImg] || (rawImg && !rawImg.startsWith("data:")
-          ? rawImg
-          : (rawImg || PLACEHOLDER_IMG));
-
-        card.innerHTML = `
-          <div class="card-controls">
-            <button class="mini-btn mini-edit" title="Редактировать" onclick="event.stopPropagation(); openEditModal('${cat}', ${index})">✎</button>
-            <button class="mini-btn mini-del" title="Удалить" onclick="event.stopPropagation(); deleteItem('${cat}', ${index})">×</button>
-          </div>
-          <div class="card-img-wrap">
-            <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}">
-          </div>
-          <div class="card-title">${escapeHtml(item.title)}</div>
-        `;
-
-        card.addEventListener("dragstart", (e) => {
-          if (!editMode) return e.preventDefault();
-          dragInfo = { cat, index };
-          card.classList.add("dragging");
-          e.dataTransfer.effectAllowed = "move";
-        });
-        card.addEventListener("dragend", () => {
-          card.classList.remove("dragging");
-          grid.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
-          dragInfo = null;
-        });
-        card.addEventListener("dragover", (e) => {
-          if (!editMode || !dragInfo || dragInfo.cat !== cat) return;
-          e.preventDefault();
-          if (dragInfo.index !== index) card.classList.add("drag-over");
-        });
-        card.addEventListener("dragleave", () => {
-          card.classList.remove("drag-over");
-        });
-        card.addEventListener("drop", (e) => {
-          e.preventDefault();
-          card.classList.remove("drag-over");
-          if (!editMode || !dragInfo || dragInfo.cat !== cat) return;
-          const fromIdx = dragInfo.index;
-          dragInfo = null;
-          moveCard(cat, fromIdx, index);
-        });
-
-        card.addEventListener("pointerdown", (e) => {
-          if (!editMode || e.pointerType === "mouse") return;
-          if (e.target.closest(".mini-btn")) return;
-          dragInfo = { cat, index };
-          card.classList.add("dragging");
-        });
-        card.addEventListener("pointermove", (e) => {
-          if (!editMode || e.pointerType === "mouse" || !dragInfo || dragInfo.cat !== cat) return;
-          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest(`.card[data-category="${cat}"]`);
-          grid.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
-          if (target && Number(target.dataset.index) !== dragInfo.index) {
-            target.classList.add("drag-over");
-          }
-        });
-        card.addEventListener("pointerup", (e) => {
-          if (!editMode || e.pointerType === "mouse" || !dragInfo || dragInfo.cat !== cat) return;
-          card.classList.remove("dragging");
-          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest(`.card[data-category="${cat}"]`);
-          grid.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
-          const fromIdx = dragInfo.index;
-          dragInfo = null;
-          if (target) {
-            const toIdx = Number(target.dataset.index);
-            moveCard(cat, fromIdx, toIdx);
-          }
-        });
-
-        fragment.appendChild(card);
-      });
-
-      grid.replaceChildren(fragment);
-    }
-
-    function renderAll() {
-      renderCategory("hockey");
-      renderCategory("arsenal");
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
-    }
-
-    const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
-    applyCols(savedCols);
-    document.querySelectorAll(".col-btn").forEach(btn => {
-      btn.addEventListener("click", () => applyCols(btn.dataset.cols));
-    });
-    function applyCols(cols) {
-      document.documentElement.style.setProperty("--cols", cols);
-      document.body.setAttribute("data-cols", String(cols));
-      localStorage.setItem("ilnurkhan_cols", cols);
-      document.querySelectorAll(".col-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.cols === String(cols));
-      });
-    }
-
-    let clicks = [];
-    document.getElementById("avatarBtn").addEventListener("click", () => {
-      const now = Date.now();
-      clicks = clicks.filter(t => now - t < 3000);
-      clicks.push(now);
-      if (clicks.length >= 5) {
-        clicks = [];
-        toggleEditMode(!editMode);
-      }
-    });
-
-    function toggleEditMode(state) {
-      editMode = state;
-      document.body.classList.toggle("edit-mode", editMode);
-      renderAll();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function openItemModal(category) {
-      editingRef = null;
-      document.getElementById("itemModalTitle").textContent = "Добавить джерси";
-      document.getElementById("itemCategory").value = category;
-      document.getElementById("itemTitle").value = "";
-      document.getElementById("itemImage").value = "";
-      document.getElementById("itemFile").value = "";
-      document.getElementById("itemModal").classList.add("open");
-    }
-
-    function openEditModal(category, index) {
-      editingRef = { category, index };
-      const item = data[category][index];
-      document.getElementById("itemModalTitle").textContent = "Редактировать джерси";
-      document.getElementById("itemCategory").value = category;
-      document.getElementById("itemTitle").value = item.title;
-      document.getElementById("itemImage").value = item.image && !item.image.startsWith("data:") ? item.image : "";
-      document.getElementById("itemFile").value = "";
-      document.getElementById("itemModal").classList.add("open");
-    }
-
-    async function deleteItem(category, index) {
-      if (!confirm("Удалить «" + data[category][index].title + "»?")) return;
-      data[category].splice(index, 1);
-      saveLocal();
-      renderCategory(category);
-      await autoSyncData();
-    }
-
-    function getGhConfig() {
-      try {
-        return JSON.parse(localStorage.getItem("ilnurkhan_gh") || "null");
-      } catch (e) { return null; }
-    }
-
-    function openGithubModal() {
-      const cfg = getGhConfig() || { token: "" };
-      document.getElementById("ghToken").value = cfg.token || "";
-      document.getElementById("githubModal").classList.add("open");
+    function imgUrl(path) {
+      if (!path) return PLACEHOLDER_IMG;
+      if (previewCache[path]) return previewCache[path];
+      if (path.startsWith("data:") || path.startsWith("http")) return path;
+      return path;
     }
 
     function authHeaders(token) {
@@ -807,206 +831,669 @@
       };
     }
 
-    async function syncImagesFromRepoIfNeeded(cfg) {
-      if (hasAnyImages(data)) return;
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ""));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function setSyncState(mode, label) {
+      const dot = document.getElementById("ghDot");
+      const text = document.getElementById("ghLabel");
+      dot.className = "sync-dot" + (mode ? " " + mode : "");
+      text.textContent = label;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function saveLocal() {
       try {
-        const res = await fetch(`https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/img?ref=${encodeURIComponent(cfg.branch)}`, {
-          headers: authHeaders(cfg.token)
-        });
-        if (!res.ok) return;
-        const files = await res.json();
-        if (!Array.isArray(files) || files.length === 0) return;
-
-        const imgFiles = files
-          .filter(f => f.type === "file" && /\.(png|jpe?g|webp|gif)$/i.test(f.name))
-          .sort((a, b) => a.name.localeCompare(b.name));
-
-        const allCards = [...(data.hockey || []), ...(data.arsenal || [])];
-        imgFiles.forEach((file, idx) => {
-          if (allCards[idx] && !allCards[idx].image) {
-            allCards[idx].image = `img/${file.name}`;
-          }
-        });
-        saveLocal();
-        renderAll();
+        localStorage.setItem("ilnurkhan_jerseys_v2", JSON.stringify(data));
       } catch (e) {}
     }
 
-    async function saveGithubKey() {
-      const token = document.getElementById("ghToken").value.trim();
-      const btn = document.getElementById("saveGhBtn");
-      if (!token) {
-        alert("Введи токен GitHub.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Проверка...";
-
-      try {
-        const cfg = {
-          token,
-          user: "ilnursultan",
-          repo: "collection",
-          branch: "main"
-        };
-
-        const checkRes = await fetch(`https://api.github.com/repos/${cfg.user}/${cfg.repo}`, {
-          headers: authHeaders(token)
-        });
-        if (!checkRes.ok) {
-          throw new Error("Токен не подходит или у него нет доступа к ilnursultan/collection.");
-        }
-
-        const repoInfo = await checkRes.json();
-        cfg.branch = repoInfo.default_branch || "main";
-
-        localStorage.setItem("ilnurkhan_gh", JSON.stringify(cfg));
-        closeModal("githubModal");
-        setStatus(`Подключено: ${cfg.user}/${cfg.repo} (${cfg.branch}). Синхронизация...`);
-
-        await syncImagesFromRepoIfNeeded(cfg);
-        await saveDataToGitHub(false);
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Подключить";
+    function updateEditUI() {
+      document.body.classList.toggle("edit-mode", isEditMode);
+      document.getElementById("editBadge").classList.toggle("visible", isEditMode);
+      document.getElementById("viewerEditBar").classList.toggle("visible", isEditMode);
+      document.getElementById("viewerActions").classList.toggle("visible", isEditMode);
+      if (isEditMode) {
+        setSyncState(storedToken ? "" : "error", storedToken ? "EDIT" : "NO TOKEN");
       }
     }
 
-    async function githubPutFile(path, base64Content, message) {
-      const cfg = getGhConfig();
-      if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
-        throw new Error("Сначала нажми «Привязать ключ»");
-      }
-      const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${path}`;
-      let sha = undefined;
-      const getRes = await fetch(apiUrl + `?ref=${encodeURIComponent(cfg.branch)}`, {
-        headers: authHeaders(cfg.token)
+    async function ghPutFile(path, base64Content, message) {
+      if (!storedToken) throw new Error("Не указан GitHub Token");
+      const apiUrl = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${path}`;
+      let sha;
+      const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&_ts=${Date.now()}`, {
+        headers: authHeaders(storedToken),
+        cache: "no-store"
       });
       if (getRes.ok) {
-        const json = await getRes.json();
-        sha = json.sha;
+        const j = await getRes.json();
+        sha = j.sha;
       }
       const putRes = await fetch(apiUrl, {
         method: "PUT",
-        headers: {
-          ...authHeaders(cfg.token),
-          "Content-Type": "application/json"
-        },
+        headers: { ...authHeaders(storedToken), "Content-Type": "application/json" },
         body: JSON.stringify({
           message,
           content: base64Content,
-          branch: cfg.branch,
+          branch: GH_BRANCH,
           ...(sha ? { sha } : {})
         })
       });
       if (!putRes.ok) {
         const err = await putRes.json().catch(() => ({}));
-        throw new Error(err.message || ("Ошибка GitHub: " + putRes.status));
+        throw new Error(err.message || `GitHub HTTP ${putRes.status}`);
       }
     }
 
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      return btoa(bin);
+    async function ghDeleteFile(path, message) {
+      if (!storedToken || !path || path.startsWith("http") || path.startsWith("data:")) return;
+      const apiUrl = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${path}`;
+      const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}&_ts=${Date.now()}`, {
+        headers: authHeaders(storedToken),
+        cache: "no-store"
+      });
+      if (getRes.status === 404 || !getRes.ok) return;
+      const j = await getRes.json();
+      await fetch(apiUrl, {
+        method: "DELETE",
+        headers: { ...authHeaders(storedToken), "Content-Type": "application/json" },
+        body: JSON.stringify({ message, sha: j.sha, branch: GH_BRANCH })
+      });
     }
 
-    async function autoSyncData() {
-      const cfg = getGhConfig();
-      if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
-        setStatus("Сохранено только в этом браузере. Привяжи ключ, чтобы сохранять на GitHub для всех.");
-        return;
+    function saveDataToGitHub(silent = false) {
+      if (!isEditMode || !storedToken) {
+        if (!silent) showToast("Сохранено локально. Укажите токен в EDIT");
+        return Promise.resolve();
       }
-      await saveDataToGitHub(true);
+      setSyncState("syncing", "SYNC...");
+      syncQueue = syncQueue.then(async () => {
+        try {
+          const clean = normalizeData(data);
+          await ghPutFile(MANIFEST_PATH, utf8ToBase64(JSON.stringify(clean, null, 2)), "Update data.json");
+          saveLocal();
+          setSyncState("", "SYNCED");
+          if (!silent) showToast("Сохранено в GitHub");
+        } catch (err) {
+          console.error(err);
+          setSyncState("error", "ERROR");
+          showToast(`Ошибка GitHub: ${err.message}`);
+        }
+      });
+      return syncQueue;
     }
 
-    function fileToDataUrl(file) {
+    async function loadData() {
+      const cached = localStorage.getItem("ilnurkhan_jerseys_v2");
+      if (cached) {
+        try {
+          data = normalizeData(JSON.parse(cached));
+          renderAll();
+        } catch (e) {}
+      }
+
+      // 1. В режиме редактирования с токеном — читаем напрямую из GitHub API (без кэша Pages)
+      if (isEditMode && storedToken) {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/${MANIFEST_PATH}?ref=${GH_BRANCH}&_ts=${Date.now()}`, {
+            headers: authHeaders(storedToken),
+            cache: "no-store"
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            data = normalizeData(JSON.parse(base64ToUtf8(payload.content)));
+            saveLocal();
+            renderAll();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Для гостей — читаем data.json напрямую с raw.githubusercontent.com или локально
+      try {
+        const rawRes = await fetch(`https://raw.githubusercontent.com/${GH_USER}/${GH_REPO}/${GH_BRANCH}/${MANIFEST_PATH}?t=${Date.now()}`, { cache: "no-store" });
+        if (rawRes.ok) {
+          data = normalizeData(await rawRes.json());
+          saveLocal();
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`${MANIFEST_PATH}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          data = normalizeData(await res.json());
+          saveLocal();
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function renderCategory(cat) {
+      const grid = document.getElementById("grid-" + cat);
+      const frag = document.createDocumentFragment();
+
+      (data[cat] || []).forEach((rawItem, index) => {
+        const item = normalizeItem(rawItem);
+        data[cat][index] = item;
+
+        const imgs = item.images;
+        let showIdx = gridActivePhotoIdx[item.id];
+        if (!Number.isInteger(showIdx) || showIdx < 0 || showIdx >= imgs.length) {
+          showIdx = item.mainIndex;
+          gridActivePhotoIdx[item.id] = showIdx;
+        }
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.category = cat;
+        card.dataset.index = index;
+        card.dataset.id = item.id;
+
+        const flipHtml = imgs.length > 1
+          ? `<button class="card-flip-btn" type="button" title="Перелистнуть фото" onclick="event.stopPropagation(); flipCardPhoto('${cat}', ${index})">
+               <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+               <span>${showIdx + 1}/${imgs.length}</span>
+             </button>`
+          : "";
+
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            <img src="${imgUrl(imgs[showIdx])}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}" />
+            ${flipHtml}
+          </div>
+          <div class="card-title">${escapeHtml(item.title)}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (isDraggingCard) return;
+          openViewer(cat, index, gridActivePhotoIdx[item.id] ?? item.mainIndex);
+        });
+
+        frag.appendChild(card);
+      });
+
+      grid.replaceChildren(frag);
+      if (isEditMode) bindDragSort(grid, cat);
+    }
+
+    function flipCardPhoto(cat, index) {
+      const item = data[cat][index];
+      if (!item || item.images.length < 2) return;
+      const cur = gridActivePhotoIdx[item.id] ?? item.mainIndex;
+      const next = (cur + 1) % item.images.length;
+      gridActivePhotoIdx[item.id] = next;
+      const cardEl = document.querySelector(`#grid-${cat} .card[data-id="${item.id}"]`);
+      if (cardEl) {
+        cardEl.querySelector("img").src = imgUrl(item.images[next]);
+        const span = cardEl.querySelector(".card-flip-btn span");
+        if (span) span.textContent = `${next + 1}/${item.images.length}`;
+      }
+    }
+
+    function renderAll() {
+      renderCategory("hockey");
+      renderCategory("arsenal");
+    }
+
+    // Сортировка карточек удержанием (мышь + палец)
+    function bindDragSort(grid, cat) {
+      const cardEls = grid.querySelectorAll(".card");
+      cardEls.forEach((cardEl) => {
+        let timer = null, active = false, startX = 0, startY = 0, ghost = null, targetEl = null;
+        const fromIdx = Number(cardEl.dataset.index);
+
+        const finish = () => {
+          clearTimeout(timer);
+          cardEl.classList.remove("dragging-source");
+          if (targetEl) { targetEl.classList.remove("drop-target"); targetEl = null; }
+          if (ghost) { ghost.remove(); ghost = null; }
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onUp);
+          setTimeout(() => { isDraggingCard = false; }, 60);
+        };
+
+        const onMove = (e) => {
+          if (!active) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) clearTimeout(timer);
+            return;
+          }
+          e.preventDefault();
+          if (ghost) {
+            ghost.style.left = `${e.clientX - ghost.offsetWidth / 2}px`;
+            ghost.style.top = `${e.clientY - ghost.offsetHeight / 2}px`;
+          }
+          const cand = document.elementFromPoint(e.clientX, e.clientY)?.closest(`#grid-${cat} .card`);
+          if (targetEl && targetEl !== cand) { targetEl.classList.remove("drop-target"); targetEl = null; }
+          if (cand && cand !== cardEl) { cand.classList.add("drop-target"); targetEl = cand; }
+        };
+
+        const onUp = () => {
+          const wasActive = active;
+          const toIdx = targetEl ? Number(targetEl.dataset.index) : -1;
+          active = false;
+          finish();
+          if (wasActive && toIdx >= 0 && toIdx !== fromIdx) {
+            const arr = data[cat];
+            const [moved] = arr.splice(fromIdx, 1);
+            arr.splice(toIdx, 0, moved);
+            saveLocal();
+            renderCategory(cat);
+            saveDataToGitHub(true);
+          }
+        };
+
+        cardEl.addEventListener("pointerdown", (e) => {
+          if (e.target.closest(".card-flip-btn")) return;
+          if (e.button !== undefined && e.button !== 0) return;
+          startX = e.clientX; startY = e.clientY;
+          timer = setTimeout(() => {
+            active = true;
+            isDraggingCard = true;
+            if (navigator.vibrate) navigator.vibrate(20);
+            const r = cardEl.getBoundingClientRect();
+            cardEl.classList.add("dragging-source");
+            ghost = document.createElement("div");
+            ghost.className = "drag-ghost";
+            ghost.style.width = `${r.width}px`;
+            ghost.style.left = `${e.clientX - r.width / 2}px`;
+            ghost.style.top = `${e.clientY - r.height / 2}px`;
+            ghost.innerHTML = `<img src="${cardEl.querySelector("img").src}" alt="" />`;
+            document.body.appendChild(ghost);
+          }, 300);
+          document.addEventListener("pointermove", onMove, { passive: false });
+          document.addEventListener("pointerup", onUp);
+          document.addEventListener("pointercancel", onUp);
+        });
+      });
+    }
+
+    // Сжатие фото перед загрузкой (как в eFootball)
+    function processImage(file, maxWidth = 720, quality = 0.86) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = img.height / img.width;
+            const w = Math.min(img.width, maxWidth);
+            const h = Math.round(w * ratio);
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL("image/webp", quality);
+            let ext = "webp";
+            if (!dataUrl.startsWith("data:image/webp")) {
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+              ext = "jpg";
+            }
+            resolve({ dataUrl, base64: dataUrl.split(",")[1], ext });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    async function saveItem() {
-      const category = document.getElementById("itemCategory").value;
+    // Полноэкранный просмотр + 3D-наклон + свайп карточек
+    const viewer = document.getElementById("viewer");
+    const viewerCard = document.getElementById("viewerCard");
+    const cardGlare = document.getElementById("cardGlare");
+
+    function getFlatSequence() {
+      const seq = [];
+      ["hockey", "arsenal"].forEach((cat) => {
+        (data[cat] || []).forEach((_, idx) => seq.push({ cat, idx }));
+      });
+      return seq;
+    }
+
+    function renderViewer() {
+      if (!activeViewerRef) return;
+      const item = data[activeViewerRef.cat]?.[activeViewerRef.idx];
+      if (!item) return;
+
+      const imgs = item.images;
+      if (viewerVerIdx < 0 || viewerVerIdx >= imgs.length) viewerVerIdx = item.mainIndex;
+
+      document.getElementById("viewerImg").src = imgs.length ? imgUrl(imgs[viewerVerIdx]) : PLACEHOLDER_IMG;
+      document.getElementById("viewerTitle").textContent = item.title;
+
+      const bar = document.getElementById("versionsBar");
+      const showBar = imgs.length > 1 || (isEditMode && imgs.length >= 1);
+      bar.classList.toggle("hidden", !showBar);
+      if (showBar) {
+        bar.innerHTML = imgs.map((p, i) => `
+          <div class="ver-thumb ${i === viewerVerIdx ? "previewing" : ""} ${i === item.mainIndex ? "is-main" : ""}" data-ver="${i}">
+            <img src="${imgUrl(p)}" alt="" />
+            <span class="ver-main-dot"></span>
+          </div>
+        `).join("");
+      }
+
+      const isMain = viewerVerIdx === item.mainIndex;
+      const mainBtn = document.getElementById("setMainVerBtn");
+      mainBtn.classList.toggle("active-main", isMain);
+      mainBtn.textContent = isMain ? "На сайте ✓" : "На сайт";
+      document.getElementById("delVerBtn").disabled = imgs.length <= 1;
+    }
+
+    function openViewer(cat, idx, startVer) {
+      activeViewerRef = { cat, idx };
+      const item = data[cat][idx];
+      viewerVerIdx = Number.isInteger(startVer) ? startVer : item.mainIndex;
+      viewerCard.style.transform = "";
+      renderViewer();
+      viewer.classList.add("open");
+    }
+
+    function closeViewer() {
+      viewer.classList.remove("open");
+      activeViewerRef = null;
+    }
+
+    document.getElementById("viewerCloseBtn").addEventListener("click", closeViewer);
+    viewer.addEventListener("click", (e) => { if (e.target === viewer) closeViewer(); });
+
+    document.getElementById("versionsBar").addEventListener("click", (e) => {
+      const thumb = e.target.closest(".ver-thumb");
+      if (!thumb) return;
+      viewerVerIdx = Number(thumb.dataset.ver);
+      renderViewer();
+    });
+
+    // Жесты на карточке: 3D-наклон и свайп влево/вправо
+    let gStartX = 0, gStartY = 0, gMoveX = 0, gActive = false;
+    viewerCard.addEventListener("pointerdown", (e) => {
+      gActive = true; gStartX = e.clientX; gStartY = e.clientY; gMoveX = 0;
+      viewerCard.classList.add("tilting");
+      viewerCard.setPointerCapture(e.pointerId);
+    });
+    viewerCard.addEventListener("pointermove", (e) => {
+      if (!gActive) return;
+      const r = viewerCard.getBoundingClientRect();
+      gMoveX = e.clientX - gStartX;
+      const rx = (0.5 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))) * 15;
+      const ry = (Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) - 0.5) * 15;
+      const tx = Math.max(-28, Math.min(28, gMoveX * 0.22));
+      viewerCard.style.transform = `translate3d(${tx}px,0,0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      cardGlare.style.setProperty("--gx", `${((e.clientX - r.left) / r.width) * 100}%`);
+      cardGlare.style.setProperty("--gy", `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    function endGesture(e) {
+      if (!gActive) return;
+      gActive = false;
+      viewerCard.classList.remove("tilting");
+      viewerCard.style.transform = "";
+      if (Math.abs(gMoveX) > 52 && activeViewerRef) {
+        const seq = getFlatSequence();
+        const cur = seq.findIndex((x) => x.cat === activeViewerRef.cat && x.idx === activeViewerRef.idx);
+        if (cur >= 0 && seq.length > 1) {
+          const next = gMoveX < 0 ? (cur + 1) % seq.length : (cur - 1 + seq.length) % seq.length;
+          activeViewerRef = seq[next];
+          viewerVerIdx = data[activeViewerRef.cat][activeViewerRef.idx].mainIndex;
+          renderViewer();
+        }
+      }
+    }
+    viewerCard.addEventListener("pointerup", endGesture);
+    viewerCard.addEventListener("pointercancel", endGesture);
+
+    // Действия с версиями фото в режиме редактирования
+    document.getElementById("setMainVerBtn").addEventListener("click", () => {
+      if (!activeViewerRef || !isEditMode) return;
+      const item = data[activeViewerRef.cat][activeViewerRef.idx];
+      item.mainIndex = viewerVerIdx;
+      item.image = item.images[viewerVerIdx];
+      gridActivePhotoIdx[item.id] = viewerVerIdx;
+      saveLocal(); renderViewer(); renderCategory(activeViewerRef.cat);
+      saveDataToGitHub(true);
+      showToast("Главное фото обновлено");
+    });
+
+    document.getElementById("delVerBtn").addEventListener("click", async () => {
+      if (!activeViewerRef || !isEditMode) return;
+      const item = data[activeViewerRef.cat][activeViewerRef.idx];
+      if (item.images.length <= 1) return;
+      const removedPath = item.images.splice(viewerVerIdx, 1)[0];
+      if (item.mainIndex === viewerVerIdx) item.mainIndex = 0;
+      else if (item.mainIndex > viewerVerIdx) item.mainIndex--;
+      item.image = item.images[item.mainIndex];
+      viewerVerIdx = Math.min(viewerVerIdx, item.images.length - 1);
+      gridActivePhotoIdx[item.id] = item.mainIndex;
+      saveLocal(); renderViewer(); renderCategory(activeViewerRef.cat);
+      await ghDeleteFile(removedPath, `Delete photo of ${item.id}`);
+      saveDataToGitHub(true);
+      showToast("Фото удалено");
+    });
+
+    document.getElementById("extraPhotosInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !activeViewerRef || !isEditMode) return;
+      if (!storedToken) { showToast("Сначала укажите токен в EDIT"); return; }
+
+      const item = data[activeViewerRef.cat][activeViewerRef.idx];
+      setSyncState("syncing", "UPLOAD...");
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const { dataUrl, base64, ext } = await processImage(files[i]);
+          const path = `img/${item.id}_v${Date.now()}_${i}.${ext}`;
+          await ghPutFile(path, base64, `Add photo for ${item.id}`);
+          previewCache[path] = dataUrl;
+          item.images.push(path);
+          if (item.images.length === 1) { item.mainIndex = 0; item.image = path; }
+          viewerVerIdx = item.images.length - 1;
+          saveLocal(); renderViewer(); renderCategory(activeViewerRef.cat);
+        } catch (err) {
+          showToast(`Ошибка фото: ${err.message}`);
+          break;
+        }
+      }
+      e.target.value = "";
+      saveDataToGitHub(true);
+    });
+
+    document.getElementById("viewerEditBtn").addEventListener("click", () => {
+      if (!activeViewerRef) return;
+      const { cat, idx } = activeViewerRef;
+      closeViewer();
+      openEditModal(cat, idx);
+    });
+
+    document.getElementById("viewerDelBtn").addEventListener("click", async () => {
+      if (!activeViewerRef || !isEditMode) return;
+      const { cat, idx } = activeViewerRef;
+      const item = data[cat][idx];
+      if (!confirm(`Удалить «${item.title}»?`)) return;
+      data[cat].splice(idx, 1);
+      closeViewer();
+      saveLocal(); renderCategory(cat);
+      for (const p of item.images) await ghDeleteFile(p, `Remove ${item.id}`);
+      saveDataToGitHub(true);
+      showToast("Карточка удалена");
+    });
+
+    // Модальные окна
+    const backdrop = document.getElementById("backdrop");
+    function closeModals() {
+      backdrop.classList.remove("open");
+      document.getElementById("itemModal").classList.remove("open");
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+    backdrop.addEventListener("click", closeModals);
+
+    function openAddModal(cat) {
+      editingRef = null;
+      document.getElementById("itemModalTitle").textContent = "Добавить джерси";
+      document.getElementById("itemCategory").value = cat;
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemFiles").value = "";
+      document.getElementById("itemFilesLabel").textContent = "Фото (можно выбрать сразу несколько: лицо, спина)";
+      backdrop.classList.add("open");
+      document.getElementById("itemModal").classList.add("open");
+    }
+
+    function openEditModal(cat, idx) {
+      editingRef = { cat, idx };
+      const item = data[cat][idx];
+      document.getElementById("itemModalTitle").textContent = "Редактировать джерси";
+      document.getElementById("itemCategory").value = cat;
+      document.getElementById("itemTitle").value = item.title;
+      document.getElementById("itemFiles").value = "";
+      document.getElementById("itemFilesLabel").textContent = "Добавить ещё фото (необязательно)";
+      backdrop.classList.add("open");
+      document.getElementById("itemModal").classList.add("open");
+    }
+
+    async function saveItemForm() {
+      const cat = document.getElementById("itemCategory").value;
       const title = document.getElementById("itemTitle").value.trim() || "Без названия";
-      let image = document.getElementById("itemImage").value.trim();
-      const fileInput = document.getElementById("itemFile");
+      const files = Array.from(document.getElementById("itemFiles").files || []);
       const btn = document.getElementById("saveItemBtn");
-      const cfg = getGhConfig();
+
+      if (files.length && !storedToken) {
+        showToast("Сначала укажите токен в меню EDIT");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Сохранение...";
 
       try {
-        if (fileInput.files && fileInput.files[0]) {
-          if (!cfg || !cfg.token || !cfg.user || !cfg.repo) {
-            throw new Error("Ключ GitHub не привязан: сначала нажми «Привязать ключ», чтобы фото ушло в репозиторий.");
-          }
-          const file = fileInput.files[0];
-          btn.disabled = true;
-          btn.textContent = "Загрузка фото...";
-          const rawExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-          const ext = rawExt || "jpg";
-          const safeName = `jersey_${Date.now()}.${ext}`;
-          const filePath = `img/${safeName}`;
-          const dataUrl = await fileToDataUrl(file);
-          const base64 = dataUrl.split(",")[1];
-
-          await githubPutFile(filePath, base64, `Add image ${safeName}`);
-          previewCache[filePath] = dataUrl;
-          image = filePath;
+        const uploadedPaths = [];
+        for (let i = 0; i < files.length; i++) {
+          const { dataUrl, base64, ext } = await processImage(files[i]);
+          const path = `img/jersey_${Date.now()}_${i}.${ext}`;
+          await ghPutFile(path, base64, `Add image ${path}`);
+          previewCache[path] = dataUrl;
+          uploadedPaths.push(path);
         }
 
         if (editingRef) {
-          const oldCat = editingRef.category;
-          const oldIdx = editingRef.index;
-          const prevImg = data[oldCat][oldIdx].image || "";
-          const finalImage = image || (prevImg.startsWith("data:") ? "" : prevImg);
-          const updated = { id: data[oldCat][oldIdx].id, title, image: finalImage };
-          if (oldCat === category) {
-            data[oldCat][oldIdx] = updated;
-          } else {
-            data[oldCat].splice(oldIdx, 1);
-            data[category].push(updated);
+          const oldItem = data[editingRef.cat][editingRef.idx];
+          oldItem.title = title;
+          if (uploadedPaths.length) {
+            oldItem.images.push(...uploadedPaths);
+            if (!oldItem.image) { oldItem.mainIndex = 0; oldItem.image = oldItem.images[0]; }
+          }
+          if (editingRef.cat !== cat) {
+            data[editingRef.cat].splice(editingRef.idx, 1);
+            data[cat].push(oldItem);
           }
         } else {
-          data[category].push({ id: "id_" + Date.now(), title, image });
+          data[cat].push({
+            id: "id_" + Date.now(),
+            title,
+            image: uploadedPaths[0] || "",
+            images: uploadedPaths,
+            mainIndex: 0
+          });
         }
 
         saveLocal();
         renderAll();
-        closeModal("itemModal");
-        await autoSyncData();
+        closeModals();
+        await saveDataToGitHub(false);
       } catch (err) {
-        alert(err.message);
+        showToast(`Ошибка: ${err.message}`);
       } finally {
         btn.disabled = false;
         btn.textContent = "Сохранить";
       }
     }
 
-    function saveDataToGitHub(silent = false) {
-      syncQueue = syncQueue.then(async () => {
-        try {
-          setStatus("Сохраняю data.json на GitHub...");
-          const jsonStr = JSON.stringify(data, null, 2);
-          const base64 = utf8ToBase64(jsonStr);
-          await githubPutFile("data.json", base64, "Update data.json");
-          setStatus("Готово! data.json обновлён на GitHub (изменения появятся через ~1 мин).");
-        } catch (err) {
-          setStatus("Ошибка: " + err.message);
-          if (!silent) alert(err.message);
-        }
-      });
-      return syncQueue;
+    // Секретный вход: 5 кликов по аватарке
+    let taps = 0, tapTimer = null;
+    document.getElementById("avatarBtn").addEventListener("click", () => {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { taps = 0; }, 1600);
+      if (taps >= 5) {
+        taps = 0;
+        isEditMode = !isEditMode;
+        if (isEditMode) localStorage.setItem("ilnurkhan_edit_mode", "1");
+        else localStorage.removeItem("ilnurkhan_edit_mode");
+        updateEditUI();
+        renderAll();
+        showToast(isEditMode ? "Режим редактирования включён" : "Режим просмотра");
+      }
+    });
+
+    document.getElementById("editBadge").addEventListener("click", () => {
+      document.getElementById("ghTokenInput").value = storedToken;
+      backdrop.classList.add("open");
+      document.getElementById("settingsModal").classList.add("open");
+    });
+
+    async function saveGithubToken() {
+      storedToken = document.getElementById("ghTokenInput").value.trim();
+      if (storedToken) localStorage.setItem("ilnurkhan_gh_token", storedToken);
+      else localStorage.removeItem("ilnurkhan_gh_token");
+      updateEditUI();
+      closeModals();
+      await loadData();
+      showToast(storedToken ? "Токен сохранён" : "Токен удалён");
     }
 
+    async function forcePullFromGitHub() {
+      closeModals();
+      await loadData();
+      showToast("База обновлена с GitHub");
+    }
+
+    function exitEditMode() {
+      isEditMode = false;
+      localStorage.removeItem("ilnurkhan_edit_mode");
+      closeModals();
+      updateEditUI();
+      renderAll();
+      showToast("Режим просмотра");
+    }
+
+    // Переключатель колонок
+    const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
+    function applyCols(cols) {
+      document.documentElement.style.setProperty("--cols", cols);
+      document.body.setAttribute("data-cols", String(cols));
+      localStorage.setItem("ilnurkhan_cols", cols);
+      document.querySelectorAll(".col-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cols === String(cols));
+      });
+    }
+    applyCols(savedCols);
+    document.querySelectorAll(".col-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyCols(btn.dataset.cols));
+    });
+
+    updateEditUI();
     loadData();
   </script>
 </body>
