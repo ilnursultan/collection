@@ -220,6 +220,8 @@
       border: none;
       padding: 0;
       transition: transform .15s;
+      content-visibility: auto;
+      contain-intrinsic-size: 240px;
     }
     body.edit-mode .card {
       outline: 1px dashed #9ca3af;
@@ -378,7 +380,7 @@
 
   <!-- Шапка с видео -->
   <div class="banner">
-    <video autoplay muted loop playsinline preload="metadata" class="banner-video">
+    <video autoplay muted loop playsinline preload="metadata" poster="banner.jpg" class="banner-video">
       <source src="hcsy2_0.mp4" type="video/mp4">
     </video>
   </div>
@@ -386,7 +388,7 @@
   <!-- Профиль -->
   <div class="profile">
     <div class="avatar-wrap" id="avatarBtn" title="ilnurkhan">
-      <img src="avatar.jpg" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%230a5c2b%22/><text x=%2250%25%22 y=%2254%25%22 font-size=%2246%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-family=%22Arial%22>IK</text></svg>'" alt="ilnurkhan" class="avatar">
+      <img src="avatar.jpg" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%230a5c2b%22/><text x=%2250%25%22 y=%2254%25%22 font-size=%2246%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-family=%22Arial%22>IK</text></svg>'" alt="ilnurkhan" class="avatar">
     </div>
     <div class="username">@ilnurkhan</div>
 
@@ -561,6 +563,8 @@
     let editMode = false;
     let editingRef = null;
     let dragInfo = null;
+    const previewCache = Object.create(null);
+    let syncQueue = Promise.resolve();
 
     function hasAnyImages(obj) {
       if (!obj) return false;
@@ -586,7 +590,7 @@
               return;
             }
             data = remote;
-            localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
+            saveLocal();
             renderAll();
             return;
           }
@@ -600,7 +604,9 @@
     }
 
     function saveLocal() {
-      localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
+      try {
+        localStorage.setItem("ilnurkhan_jerseys", JSON.stringify(data));
+      } catch (e) {}
     }
 
     function setStatus(msg) {
@@ -620,7 +626,8 @@
 
     function renderCategory(cat) {
       const grid = document.getElementById("grid-" + cat);
-      grid.innerHTML = "";
+      const fragment = document.createDocumentFragment();
+
       (data[cat] || []).forEach((item, index) => {
         const card = document.createElement("div");
         card.className = "card";
@@ -628,9 +635,10 @@
         card.dataset.category = cat;
         card.dataset.index = index;
 
-        const imgSrc = (item.image && !item.image.startsWith("data:"))
-          ? item.image
-          : (item.image || PLACEHOLDER_IMG);
+        const rawImg = (item.image || "").trim();
+        const imgSrc = previewCache[rawImg] || (rawImg && !rawImg.startsWith("data:")
+          ? rawImg
+          : (rawImg || PLACEHOLDER_IMG));
 
         card.innerHTML = `
           <div class="card-controls">
@@ -638,7 +646,7 @@
             <button class="mini-btn mini-del" title="Удалить" onclick="event.stopPropagation(); deleteItem('${cat}', ${index})">×</button>
           </div>
           <div class="card-img-wrap">
-            <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}">
+            <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(item.title)}">
           </div>
           <div class="card-title">${escapeHtml(item.title)}</div>
         `;
@@ -698,8 +706,10 @@
           }
         });
 
-        grid.appendChild(card);
+        fragment.appendChild(card);
       });
+
+      grid.replaceChildren(fragment);
     }
 
     function renderAll() {
@@ -916,10 +926,10 @@
       await saveDataToGitHub(true);
     }
 
-    function fileToBase64(file) {
+    function fileToDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -945,9 +955,11 @@
           const ext = rawExt || "jpg";
           const safeName = `jersey_${Date.now()}.${ext}`;
           const filePath = `img/${safeName}`;
-          const base64 = await fileToBase64(file);
+          const dataUrl = await fileToDataUrl(file);
+          const base64 = dataUrl.split(",")[1];
 
           await githubPutFile(filePath, base64, `Add image ${safeName}`);
+          previewCache[filePath] = dataUrl;
           image = filePath;
         }
 
@@ -979,17 +991,20 @@
       }
     }
 
-    async function saveDataToGitHub(silent = false) {
-      try {
-        setStatus("Сохраняю data.json на GitHub...");
-        const jsonStr = JSON.stringify(data, null, 2);
-        const base64 = utf8ToBase64(jsonStr);
-        await githubPutFile("data.json", base64, "Update data.json");
-        setStatus("Готово! data.json обновлён на GitHub (изменения появятся через ~1 мин).");
-      } catch (err) {
-        setStatus("Ошибка: " + err.message);
-        if (!silent) alert(err.message);
-      }
+    function saveDataToGitHub(silent = false) {
+      syncQueue = syncQueue.then(async () => {
+        try {
+          setStatus("Сохраняю data.json на GitHub...");
+          const jsonStr = JSON.stringify(data, null, 2);
+          const base64 = utf8ToBase64(jsonStr);
+          await githubPutFile("data.json", base64, "Update data.json");
+          setStatus("Готово! data.json обновлён на GitHub (изменения появятся через ~1 мин).");
+        } catch (err) {
+          setStatus("Ошибка: " + err.message);
+          if (!silent) alert(err.message);
+        }
+      });
+      return syncQueue;
     }
 
     loadData();
