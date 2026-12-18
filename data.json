@@ -63,22 +63,22 @@
     {
       "id": "h13",
       "title": "Динамо Москва",
-      "image": ""
+      "image": "img/jersey_1797614938552.png"
     },
     {
       "id": "h14",
       "title": "Амур",
-      "image": ""
+      "image": "img/jersey_1797614946212.png"
     },
     {
       "id": "h15",
       "title": "Адмирал",
-      "image": ""
+      "image": "img/jersey_1797614953296.png"
     },
     {
       "id": "h16",
-      "title": "Адмирал (белая)",
-      "image": ""
+      "title": "Адмирал",
+      "image": "img/jersey_1797614962709.png"
     },
     {
       "id": "h17",
@@ -129,6 +129,16 @@
       "id": "id_1797566687140",
       "title": "Матч звезд",
       "image": "img/jersey_1797566684122.png"
+    },
+    {
+      "id": "id_1797614982624",
+      "title": "Авангард",
+      "image": "img/jersey_1797614979558.png"
+    },
+    {
+      "id": "id_1797614996363",
+      "title": "Автомобилист",
+      "image": "img/jersey_1797614993376.png"
     }
   ],
   "arsenal": [
