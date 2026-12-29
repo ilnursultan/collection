@@ -288,7 +288,6 @@
       transition: opacity 0.16s ease;
     }
 
-    /* Аккуратная кнопка-иконка переворота (без цифр 1/2) */
     .card-flip-btn {
       position: absolute;
       right: 7px;
@@ -376,14 +375,14 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(10, 14, 12, 0.9);
+      background: rgba(10, 14, 12, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      perspective: 950px;
+      perspective: 1100px;
       padding: calc(18px + var(--safe-top)) 16px calc(22px + var(--safe-bottom));
       opacity: 0;
       pointer-events: none;
@@ -407,12 +406,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 85;
     }
 
     .viewer-card {
       position: relative;
-      width: min(82vw, 330px);
-      max-height: 54dvh;
+      width: min(88vw, 380px);
+      max-height: 58dvh;
       border-radius: 14px;
       overflow: hidden;
       background: #ffffff;
@@ -428,12 +428,21 @@
       transform: scale(0.94) translateY(6px);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
     }
+    @media (min-width: 768px) {
+      .viewer-card {
+        width: min(74vw, 720px);
+        max-height: 70dvh;
+      }
+      .viewer-card img {
+        max-height: 70dvh;
+      }
+    }
     .viewer.open .viewer-card { opacity: 1; transform: scale(1) translateY(0); }
     .viewer-card.tilting { transition: none; }
     .viewer-card img {
       width: 100%;
       height: auto;
-      max-height: 54dvh;
+      max-height: 58dvh;
       object-fit: contain;
       display: block;
       pointer-events: none;
@@ -465,7 +474,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 7px;
-      max-width: 360px;
+      max-width: 480px;
       margin-bottom: 12px;
     }
     .versions-bar.hidden { display: none; }
@@ -478,10 +487,13 @@
       border: 2px solid rgba(255,255,255,0.18);
       background: #fff;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      touch-action: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
-    .ver-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ver-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .ver-thumb.previewing { border-color: #22c55e; transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(34,197,94,0.35); }
+    .ver-thumb.dragging { opacity: 0.35; transform: scale(0.92); }
+    .ver-thumb.drop-target { border-color: #facc15; transform: scale(1.08); }
     .ver-main-dot {
       position: absolute;
       right: 3px;
@@ -494,53 +506,69 @@
     }
     .ver-thumb.is-main .ver-main-dot { display: block; }
 
-    .viewer-edit-bar {
+    /* 3 кнопки редактирования (как на сайте карты) */
+    .viewer-actions-row {
       display: none;
-      gap: 8px;
-      width: min(88vw, 350px);
-      margin-bottom: 8px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 280px;
     }
-    .viewer.open .viewer-edit-bar.visible { display: flex; }
+    .viewer.open.has-edit .viewer-actions-row { display: flex; }
 
-    .v-btn-sm {
-      flex: 1;
-      height: 36px;
-      border-radius: 9px;
-      border: 1px solid rgba(34,197,94,0.4);
-      background: rgba(34,197,94,0.16);
-      color: #4ade80;
-      font-size: 12px;
-      font-weight: 700;
+    .v-act-btn {
+      position: relative;
+      overflow: hidden;
+      flex: 1 1 0;
+      height: 44px;
+      border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #f4f6f4;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      touch-action: none;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
     }
-    .v-btn-sm.set-main { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: #fff; }
-    .v-btn-sm.set-main.active-main { border-color: #22c55e; background: #22c55e; color: #052e16; }
-    .v-btn-sm.del-ver { flex: 0 0 auto; padding: 0 12px; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.14); color: #f87171; }
-    .v-btn-sm.del-ver[disabled] { opacity: 0.35; pointer-events: none; }
+    .v-act-btn:active { transform: scale(0.94); }
+    .v-act-btn.add-ver {
+      border-color: rgba(34, 197, 94, 0.42);
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+    .v-act-btn.set-main.active-main {
+      border-color: #22c55e;
+      background: #22c55e;
+      color: #052e16;
+    }
+    .v-act-btn.del-btn {
+      border-color: rgba(239, 68, 68, 0.36);
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+    .v-act-btn.del-btn.holding {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: #ef4444;
+      transform: scale(0.92);
+    }
 
-    .viewer-actions {
+    .del-hint {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: rgba(244, 246, 244, 0.55);
+      font-weight: 600;
       display: none;
-      gap: 10px;
-      width: min(88vw, 350px);
+      text-align: center;
     }
-    .viewer.open .viewer-actions.visible { display: flex; }
-    .v-btn {
-      flex: 1;
-      height: 42px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .v-btn.danger { color: #f87171; border-color: rgba(239,68,68,0.32); background: rgba(239,68,68,0.14); }
+    .viewer.open.has-edit .del-hint { display: block; }
 
-    /* Модальные окна и шторки */
+    /* Модальные окна */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -626,7 +654,6 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Мобильная адаптация */
     @media (max-width: 600px) {
       .banner { height: 170px; }
       .container { padding: 0 10px; }
@@ -649,14 +676,12 @@
     <span id="ghLabel">EDIT</span>
   </button>
 
-  <!-- Шапка с видео -->
   <div class="banner">
     <video autoplay muted loop playsinline preload="metadata" poster="banner.jpg" class="banner-video">
       <source src="hcsy2_0.mp4" type="video/mp4">
     </video>
   </div>
 
-  <!-- Профиль -->
   <div class="profile">
     <div class="avatar-wrap" id="avatarBtn" title="@ilnurkhan">
       <img src="avatar.jpg" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%230a5c2b%22/><text x=%2250%25%22 y=%2254%25%22 font-size=%2246%22 fill=%22white%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 font-family=%22Arial%22>IK</text></svg>'" alt="ilnurkhan" class="avatar">
@@ -685,7 +710,6 @@
     </div>
   </div>
 
-  <!-- Переключатель сетки -->
   <div class="controls">
     <span>Отображать в ряд:</span>
     <div class="col-switch" id="colSwitch">
@@ -696,7 +720,6 @@
     </div>
   </div>
 
-  <!-- Коллекции -->
   <main class="container">
     <section class="section">
       <div class="section-header">
@@ -727,24 +750,29 @@
       <div class="card-glare" id="cardGlare"></div>
     </div>
     <div class="viewer-title" id="viewerTitle"></div>
-    <div class="versions-bar hidden" id="versionsBar"></div>
+    <div class="versions-bar hidden" id="versionsBar" title="Перетаскивайте миниатюры для смены порядка"></div>
 
-    <div class="viewer-edit-bar" id="viewerEditBar">
-      <label class="v-btn-sm" for="extraPhotosInput">+ Фото</label>
-      <button class="v-btn-sm set-main" id="setMainVerBtn" type="button">На сайт</button>
-      <button class="v-btn-sm del-ver" id="delVerBtn" type="button">Уд. фото</button>
+    <!-- 3 кнопки как на сайте карты -->
+    <div class="viewer-actions-row" id="viewerActionsRow">
+      <label class="v-act-btn add-ver" for="extraPhotosInput" title="Добавить фото">+</label>
+      <button class="v-act-btn set-main" id="setMainVerBtn" type="button" title="Поставить на сайт">✓</button>
+      <button class="v-act-btn del-btn" id="delBtn" type="button" title="Тап — удалить фото, удержание — всю карточку" aria-label="Удалить">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </button>
     </div>
-
-    <div class="viewer-actions" id="viewerActions">
-      <button class="v-btn" id="viewerEditBtn" type="button">Редактировать</button>
-      <button class="v-btn danger" id="viewerDelBtn" type="button">Удалить</button>
-    </div>
+    <div class="del-hint">Тап по корзине — удалить фото · Удержание — удалить карточку · Перетаскивайте миниатюры для порядка</div>
   </div>
 
   <input class="visually-hidden-input" type="file" id="extraPhotosInput" accept="image/*" multiple />
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Модалка добавления/редактирования карточки -->
+  <!-- Модалка добавления карточки -->
   <div class="modal" id="itemModal">
     <h3 id="itemModalTitle">Добавить джерси</h3>
     <div class="field">
@@ -820,6 +848,7 @@
     let activeViewerRef = null;
     let viewerVerIdx = 0;
     let isDraggingCard = false;
+    let isDraggingThumb = false;
     const gridActivePhotoIdx = Object.create(null);
     const previewCache = Object.create(null);
     let syncQueue = Promise.resolve();
@@ -900,8 +929,7 @@
     function updateEditUI() {
       document.body.classList.toggle("edit-mode", isEditMode);
       document.getElementById("editBadge").classList.toggle("visible", isEditMode);
-      document.getElementById("viewerEditBar").classList.toggle("visible", isEditMode);
-      document.getElementById("viewerActions").classList.toggle("visible", isEditMode);
+      document.getElementById("viewer").classList.toggle("has-edit", isEditMode);
       if (isEditMode) {
         setSyncState(storedToken ? "" : "error", storedToken ? "EDIT" : "NO TOKEN");
       }
@@ -1101,11 +1129,20 @@
     function bindDragSort(grid, cat) {
       const cardEls = grid.querySelectorAll(".card");
       cardEls.forEach((cardEl) => {
-        let timer = null, active = false, startX = 0, startY = 0, ghost = null, targetEl = null;
-        const fromIdx = Number(cardEl.dataset.index);
+        let timer = null, active = false, startX = 0, startY = 0, ghost = null, targetEl = null, scrollRaf = null, lastY = 0;
+        const fromId = cardEl.dataset.id;
+
+        const stopScroll = () => { if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = null; } };
+        const runScroll = () => {
+          if (!active) return;
+          if (lastY < 75) window.scrollBy(0, -8);
+          else if (lastY > window.innerHeight - 75) window.scrollBy(0, 8);
+          scrollRaf = requestAnimationFrame(runScroll);
+        };
 
         const finish = () => {
           clearTimeout(timer);
+          stopScroll();
           cardEl.classList.remove("dragging-source");
           if (targetEl) { targetEl.classList.remove("drop-target"); targetEl = null; }
           if (ghost) { ghost.remove(); ghost = null; }
@@ -1121,6 +1158,7 @@
             return;
           }
           e.preventDefault();
+          lastY = e.clientY;
           if (ghost) {
             ghost.style.left = `${e.clientX - ghost.offsetWidth / 2}px`;
             ghost.style.top = `${e.clientY - ghost.offsetHeight / 2}px`;
@@ -1132,23 +1170,27 @@
 
         const onUp = () => {
           const wasActive = active;
-          const toIdx = targetEl ? Number(targetEl.dataset.index) : -1;
+          const dropId = targetEl ? targetEl.dataset.id : null;
           active = false;
           finish();
-          if (wasActive && toIdx >= 0 && toIdx !== fromIdx) {
+          if (wasActive && dropId && dropId !== fromId) {
             const arr = data[cat];
-            const [moved] = arr.splice(fromIdx, 1);
-            arr.splice(toIdx, 0, moved);
-            saveLocal();
-            renderCategory(cat);
-            saveDataToGitHub(true);
+            const fromIdx = arr.findIndex((x) => x.id === fromId);
+            const toIdx = arr.findIndex((x) => x.id === dropId);
+            if (fromIdx !== -1 && toIdx !== -1) {
+              const [moved] = arr.splice(fromIdx, 1);
+              arr.splice(toIdx, 0, moved);
+              saveLocal();
+              renderCategory(cat);
+              saveDataToGitHub(true);
+            }
           }
         };
 
         cardEl.addEventListener("pointerdown", (e) => {
           if (e.target.closest(".card-flip-btn")) return;
           if (e.button !== undefined && e.button !== 0) return;
-          startX = e.clientX; startY = e.clientY;
+          startX = e.clientX; startY = e.clientY; lastY = e.clientY;
           timer = setTimeout(() => {
             active = true;
             isDraggingCard = true;
@@ -1162,6 +1204,7 @@
             ghost.style.top = `${e.clientY - r.height / 2}px`;
             ghost.innerHTML = `<img src="${cardEl.querySelector("img").src}" alt="" />`;
             document.body.appendChild(ghost);
+            runScroll();
           }, 300);
           document.addEventListener("pointermove", onMove, { passive: false });
           document.addEventListener("pointerup", onUp);
@@ -1170,7 +1213,7 @@
       });
     }
 
-    function processImage(file, maxWidth = 720, quality = 0.86) {
+    function processImage(file, maxWidth = 1080, quality = 0.88) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -1200,6 +1243,7 @@
 
     const viewer = document.getElementById("viewer");
     const viewerCard = document.getElementById("viewerCard");
+    const versionsBar = document.getElementById("versionsBar");
     const cardGlare = document.getElementById("cardGlare");
 
     function getFlatSequence() {
@@ -1222,6 +1266,72 @@
       }
     }
 
+    function bindThumbDrag() {
+      if (!isEditMode) return;
+      versionsBar.querySelectorAll(".ver-thumb").forEach((thumb) => {
+        let timer = null, active = false, startX = 0, startY = 0, targetThumb = null;
+        const fromIdx = Number(thumb.dataset.ver);
+
+        const cleanup = () => {
+          clearTimeout(timer);
+          thumb.classList.remove("dragging");
+          if (targetThumb) { targetThumb.classList.remove("drop-target"); targetThumb = null; }
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onUp);
+          setTimeout(() => { isDraggingThumb = false; }, 50);
+        };
+
+        const onMove = (e) => {
+          if (!active) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 7) clearTimeout(timer);
+            return;
+          }
+          e.preventDefault();
+          const cand = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ver-thumb");
+          if (targetThumb && targetThumb !== cand) { targetThumb.classList.remove("drop-target"); targetThumb = null; }
+          if (cand && cand !== thumb) { cand.classList.add("drop-target"); targetThumb = cand; }
+        };
+
+        const onUp = () => {
+          const wasActive = active;
+          const toIdx = targetThumb ? Number(targetThumb.dataset.ver) : -1;
+          active = false;
+          cleanup();
+          if (wasActive && toIdx >= 0 && toIdx !== fromIdx && activeViewerRef) {
+            const item = data[activeViewerRef.cat][activeViewerRef.idx];
+            const mainPath = item.images[item.mainIndex];
+            const curPath = item.images[fromIdx];
+            const [moved] = item.images.splice(fromIdx, 1);
+            item.images.splice(toIdx, 0, moved);
+            item.mainIndex = Math.max(0, item.images.indexOf(mainPath));
+            item.image = item.images[item.mainIndex];
+            viewerVerIdx = Math.max(0, item.images.indexOf(curPath));
+            gridActivePhotoIdx[item.id] = item.mainIndex;
+            saveLocal();
+            renderViewer();
+            renderCategory(activeViewerRef.cat);
+            saveDataToGitHub(true);
+            showToast("Порядок фото обновлён");
+          }
+        };
+
+        thumb.addEventListener("pointerdown", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          startX = e.clientX; startY = e.clientY;
+          timer = setTimeout(() => {
+            active = true;
+            isDraggingThumb = true;
+            if (navigator.vibrate) navigator.vibrate(15);
+            thumb.classList.add("dragging");
+          }, 220);
+          document.addEventListener("pointermove", onMove, { passive: false });
+          document.addEventListener("pointerup", onUp);
+          document.addEventListener("pointercancel", onUp);
+        });
+      });
+    }
+
     function renderViewer() {
       if (!activeViewerRef) return;
       const item = data[activeViewerRef.cat]?.[activeViewerRef.idx];
@@ -1233,23 +1343,21 @@
       document.getElementById("viewerImg").src = imgs.length ? imgUrl(imgs[viewerVerIdx]) : PLACEHOLDER_IMG;
       document.getElementById("viewerTitle").textContent = item.title;
 
-      const bar = document.getElementById("versionsBar");
       const showBar = imgs.length > 1 || (isEditMode && imgs.length >= 1);
-      bar.classList.toggle("hidden", !showBar);
+      versionsBar.classList.toggle("hidden", !showBar);
       if (showBar) {
-        bar.innerHTML = imgs.map((p, i) => `
+        versionsBar.innerHTML = imgs.map((p, i) => `
           <div class="ver-thumb ${i === viewerVerIdx ? "previewing" : ""} ${i === item.mainIndex ? "is-main" : ""}" data-ver="${i}">
             <img src="${imgUrl(p)}" alt="" />
             <span class="ver-main-dot"></span>
           </div>
         `).join("");
+        bindThumbDrag();
       }
 
       const isMain = viewerVerIdx === item.mainIndex;
       const mainBtn = document.getElementById("setMainVerBtn");
       mainBtn.classList.toggle("active-main", isMain);
-      mainBtn.textContent = isMain ? "На сайте ✓" : "На сайт";
-      document.getElementById("delVerBtn").disabled = imgs.length <= 1;
     }
 
     function openViewer(cat, idx, startVer) {
@@ -1258,6 +1366,7 @@
       viewerVerIdx = Number.isInteger(startVer) ? startVer : item.mainIndex;
       viewerCard.style.transform = "";
       renderViewer();
+      viewer.classList.toggle("has-edit", isEditMode);
       viewer.classList.add("open");
     }
 
@@ -1276,7 +1385,8 @@
       else if (e.key === "ArrowRight") stepViewerCard(1);
     });
 
-    document.getElementById("versionsBar").addEventListener("click", (e) => {
+    versionsBar.addEventListener("click", (e) => {
+      if (isDraggingThumb) return;
       const thumb = e.target.closest(".ver-thumb");
       if (!thumb) return;
       viewerVerIdx = Number(thumb.dataset.ver);
@@ -1318,13 +1428,16 @@
       gridActivePhotoIdx[item.id] = viewerVerIdx;
       saveLocal(); renderViewer(); renderCategory(activeViewerRef.cat);
       saveDataToGitHub(true);
-      showToast("Главное фото обновлено");
+      showToast(`Фото ${viewerVerIdx + 1} выбрано для сайта`);
     });
 
-    document.getElementById("delVerBtn").addEventListener("click", async () => {
+    async function deleteCurrentPhoto() {
       if (!activeViewerRef || !isEditMode) return;
       const item = data[activeViewerRef.cat][activeViewerRef.idx];
-      if (item.images.length <= 1) return;
+      if (item.images.length <= 1) {
+        showToast("Последнее фото — удерживайте корзину, чтобы удалить карточку");
+        return;
+      }
       const removedPath = item.images.splice(viewerVerIdx, 1)[0];
       if (item.mainIndex === viewerVerIdx) item.mainIndex = 0;
       else if (item.mainIndex > viewerVerIdx) item.mainIndex--;
@@ -1335,7 +1448,41 @@
       await ghDeleteFile(removedPath, `Delete photo of ${item.id}`);
       saveDataToGitHub(true);
       showToast("Фото удалено");
+    }
+
+    async function deleteWholeItem() {
+      if (!activeViewerRef || !isEditMode) return;
+      const { cat, idx } = activeViewerRef;
+      const item = data[cat][idx];
+      data[cat].splice(idx, 1);
+      closeViewer();
+      saveLocal(); renderCategory(cat);
+      for (const p of item.images) await ghDeleteFile(p, `Remove ${item.id}`);
+      saveDataToGitHub(true);
+      showToast("Карточка удалена");
+    }
+
+    const delBtn = document.getElementById("delBtn");
+    let delHoldTimer = null, delHoldTriggered = false;
+    function clearDelHold() { clearTimeout(delHoldTimer); delHoldTimer = null; delBtn.classList.remove("holding"); }
+    delBtn.addEventListener("pointerdown", () => {
+      if (!isEditMode || !activeViewerRef) return;
+      delHoldTriggered = false;
+      delBtn.classList.add("holding");
+      delHoldTimer = setTimeout(() => {
+        delHoldTriggered = true;
+        delBtn.classList.remove("holding");
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+        deleteWholeItem();
+      }, 700);
     });
+    delBtn.addEventListener("pointerup", () => {
+      const wasHold = delHoldTriggered;
+      clearDelHold();
+      if (!wasHold) deleteCurrentPhoto();
+    });
+    delBtn.addEventListener("pointerleave", clearDelHold);
+    delBtn.addEventListener("pointercancel", clearDelHold);
 
     document.getElementById("extraPhotosInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
@@ -1363,26 +1510,6 @@
       saveDataToGitHub(true);
     });
 
-    document.getElementById("viewerEditBtn").addEventListener("click", () => {
-      if (!activeViewerRef) return;
-      const { cat, idx } = activeViewerRef;
-      closeViewer();
-      openEditModal(cat, idx);
-    });
-
-    document.getElementById("viewerDelBtn").addEventListener("click", async () => {
-      if (!activeViewerRef || !isEditMode) return;
-      const { cat, idx } = activeViewerRef;
-      const item = data[cat][idx];
-      if (!confirm(`Удалить «${item.title}»?`)) return;
-      data[cat].splice(idx, 1);
-      closeViewer();
-      saveLocal(); renderCategory(cat);
-      for (const p of item.images) await ghDeleteFile(p, `Remove ${item.id}`);
-      saveDataToGitHub(true);
-      showToast("Карточка удалена");
-    });
-
     const backdrop = document.getElementById("backdrop");
     function closeModals() {
       backdrop.classList.remove("open");
@@ -1398,18 +1525,6 @@
       document.getElementById("itemTitle").value = "";
       document.getElementById("itemFiles").value = "";
       document.getElementById("itemFilesLabel").textContent = "Фото (можно выбрать сразу несколько: лицо, спина)";
-      backdrop.classList.add("open");
-      document.getElementById("itemModal").classList.add("open");
-    }
-
-    function openEditModal(cat, idx) {
-      editingRef = { cat, idx };
-      const item = data[cat][idx];
-      document.getElementById("itemModalTitle").textContent = "Редактировать джерси";
-      document.getElementById("itemCategory").value = cat;
-      document.getElementById("itemTitle").value = item.title;
-      document.getElementById("itemFiles").value = "";
-      document.getElementById("itemFilesLabel").textContent = "Добавить ещё фото (необязательно)";
       backdrop.classList.add("open");
       document.getElementById("itemModal").classList.add("open");
     }
@@ -1438,26 +1553,13 @@
           uploadedPaths.push(path);
         }
 
-        if (editingRef) {
-          const oldItem = data[editingRef.cat][editingRef.idx];
-          oldItem.title = title;
-          if (uploadedPaths.length) {
-            oldItem.images.push(...uploadedPaths);
-            if (!oldItem.image) { oldItem.mainIndex = 0; oldItem.image = oldItem.images[0]; }
-          }
-          if (editingRef.cat !== cat) {
-            data[editingRef.cat].splice(editingRef.idx, 1);
-            data[cat].push(oldItem);
-          }
-        } else {
-          data[cat].push({
-            id: "id_" + Date.now(),
-            title,
-            image: uploadedPaths[0] || "",
-            images: uploadedPaths,
-            mainIndex: 0
-          });
-        }
+        data[cat].push({
+          id: "id_" + Date.now(),
+          title,
+          image: uploadedPaths[0] || "",
+          images: uploadedPaths,
+          mainIndex: 0
+        });
 
         saveLocal();
         renderAll();
