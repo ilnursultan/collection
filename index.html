@@ -1659,3 +1659,34 @@
 
     function exitEditMode() {
       isEditMode = false;
+      localStorage.removeItem("ilnurkhan_edit_mode");
+      closeModals();
+      updateEditUI();
+      renderAll();
+      showToast("Режим просмотра");
+    }
+
+    const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
+    function applyCols(cols) {
+      document.documentElement.style.setProperty("--cols", cols);
+      document.body.setAttribute("data-cols", String(cols));
+      localStorage.setItem("ilnurkhan_cols", cols);
+      document.querySelectorAll(".col-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cols === String(cols));
+      });
+    }
+    applyCols(savedCols);
+    document.querySelectorAll(".col-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyCols(btn.dataset.cols));
+    });
+
+    const toTopBtn = document.getElementById("toTopBtn");
+    window.addEventListener("scroll", () => {
+      toTopBtn.classList.toggle("visible", window.scrollY > 320);
+    }, { passive: true });
+
+    updateEditUI();
+    loadData();
+  </script>
+</body>
+</html>
