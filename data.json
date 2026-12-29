@@ -10,6 +10,15 @@
       "mainIndex": 0
     },
     {
+      "id": "id_1798535958099",
+      "title": "Салават Юлаев 21-22",
+      "image": "img/jersey_1798535955671_0.webp",
+      "images": [
+        "img/jersey_1798535955671_0.webp"
+      ],
+      "mainIndex": 0
+    },
+    {
       "id": "h1",
       "title": "Салават Юлаев 23/24",
       "image": "img/jersey_1797545038944.png",
@@ -262,15 +271,6 @@
       "image": "img/jersey_1797566684122.png",
       "images": [
         "img/jersey_1797566684122.png"
-      ],
-      "mainIndex": 0
-    },
-    {
-      "id": "id_1798535958099",
-      "title": "Салават Юлаев 21-22",
-      "image": "img/jersey_1798535955671_0.webp",
-      "images": [
-        "img/jersey_1798535955671_0.webp"
       ],
       "mainIndex": 0
     }
