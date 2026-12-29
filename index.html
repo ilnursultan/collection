@@ -233,6 +233,13 @@
       grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       gap: 20px 18px;
     }
+    body.edit-mode .grid,
+    body.edit-mode .card,
+    body.edit-mode .versions-bar,
+    body.edit-mode .ver-thumb {
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .card {
       position: relative;
       text-align: center;
@@ -255,7 +262,7 @@
 
     .drag-ghost {
       position: fixed;
-      z-index: 95;
+      z-index: 110;
       pointer-events: none;
       border-radius: 10px;
       overflow: hidden;
@@ -264,7 +271,7 @@
       box-shadow: 0 18px 40px rgba(0,0,0,0.3);
       transform: scale(1.06);
     }
-    .drag-ghost img { width: 100%; height: auto; display: block; }
+    .drag-ghost img { width: 100%; height: auto; display: block; pointer-events: none; }
 
     .card-img-wrap {
       position: relative;
@@ -492,7 +499,7 @@
     }
     .ver-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
     .ver-thumb.previewing { border-color: #22c55e; transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(34,197,94,0.35); }
-    .ver-thumb.dragging { opacity: 0.35; transform: scale(0.92); }
+    .ver-thumb.dragging { opacity: 0.3; transform: scale(0.92); }
     .ver-thumb.drop-target { border-color: #facc15; transform: scale(1.08); }
     .ver-main-dot {
       position: absolute;
@@ -750,7 +757,7 @@
       <div class="card-glare" id="cardGlare"></div>
     </div>
     <div class="viewer-title" id="viewerTitle"></div>
-    <div class="versions-bar hidden" id="versionsBar" title="Перетаскивайте миниатюры для смены порядка"></div>
+    <div class="versions-bar hidden" id="versionsBar" title="Удерживайте и перетаскивайте миниатюры для смены порядка"></div>
 
     <!-- 3 кнопки как на сайте карты -->
     <div class="viewer-actions-row" id="viewerActionsRow">
@@ -766,7 +773,7 @@
         </svg>
       </button>
     </div>
-    <div class="del-hint">Тап по корзине — удалить фото · Удержание — удалить карточку · Перетаскивайте миниатюры для порядка</div>
+    <div class="del-hint">Тап по корзине — удалить фото · Удержание — удалить карточку · Зажмите миниатюру для порядка</div>
   </div>
 
   <input class="visually-hidden-input" type="file" id="extraPhotosInput" accept="image/*" multiple />
@@ -1268,37 +1275,80 @@
 
     function bindThumbDrag() {
       if (!isEditMode) return;
-      versionsBar.querySelectorAll(".ver-thumb").forEach((thumb) => {
-        let timer = null, active = false, startX = 0, startY = 0, targetThumb = null;
+      const thumbs = Array.from(versionsBar.querySelectorAll(".ver-thumb"));
+      thumbs.forEach((thumb) => {
+        let holdTimer = null, dragging = false, startX = 0, startY = 0;
+        let ghost = null, targetThumb = null;
         const fromIdx = Number(thumb.dataset.ver);
 
         const cleanup = () => {
-          clearTimeout(timer);
+          clearTimeout(holdTimer);
+          holdTimer = null;
           thumb.classList.remove("dragging");
           if (targetThumb) { targetThumb.classList.remove("drop-target"); targetThumb = null; }
+          if (ghost) { ghost.remove(); ghost = null; }
           document.removeEventListener("pointermove", onMove);
           document.removeEventListener("pointerup", onUp);
           document.removeEventListener("pointercancel", onUp);
-          setTimeout(() => { isDraggingThumb = false; }, 50);
+          setTimeout(() => { isDraggingThumb = false; }, 80);
+        };
+
+        const findTargetByX = (clientX) => {
+          let best = null, bestDist = Infinity;
+          for (const el of versionsBar.querySelectorAll(".ver-thumb")) {
+            if (el === thumb) continue;
+            const r = el.getBoundingClientRect();
+            const centerX = r.left + r.width / 2;
+            const dist = Math.abs(clientX - centerX);
+            if (dist < r.width * 0.9 && dist < bestDist) {
+              bestDist = dist;
+              best = el;
+            }
+          }
+          return best;
+        };
+
+        const startDrag = (e) => {
+          dragging = true;
+          isDraggingThumb = true;
+          if (navigator.vibrate) navigator.vibrate(15);
+          const r = thumb.getBoundingClientRect();
+          thumb.classList.add("dragging");
+          ghost = document.createElement("div");
+          ghost.className = "drag-ghost";
+          ghost.style.zIndex = "110";
+          ghost.style.width = `${r.width}px`;
+          ghost.style.height = `${r.height}px`;
+          ghost.style.left = `${e.clientX - r.width / 2}px`;
+          ghost.style.top = `${e.clientY - r.height / 2}px`;
+          ghost.innerHTML = `<img src="${thumb.querySelector("img").src}" style="width:100%;height:100%;object-fit:contain;" alt="" />`;
+          document.body.appendChild(ghost);
         };
 
         const onMove = (e) => {
-          if (!active) {
-            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 7) clearTimeout(timer);
+          if (!dragging) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+              clearTimeout(holdTimer);
+            }
             return;
           }
           e.preventDefault();
-          const cand = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ver-thumb");
+          if (ghost) {
+            ghost.style.left = `${e.clientX - ghost.offsetWidth / 2}px`;
+            ghost.style.top = `${e.clientY - ghost.offsetHeight / 2}px`;
+          }
+          const cand = findTargetByX(e.clientX);
           if (targetThumb && targetThumb !== cand) { targetThumb.classList.remove("drop-target"); targetThumb = null; }
-          if (cand && cand !== thumb) { cand.classList.add("drop-target"); targetThumb = cand; }
+          if (cand) { cand.classList.add("drop-target"); targetThumb = cand; }
         };
 
         const onUp = () => {
-          const wasActive = active;
+          const wasDragging = dragging;
           const toIdx = targetThumb ? Number(targetThumb.dataset.ver) : -1;
-          active = false;
+          dragging = false;
           cleanup();
-          if (wasActive && toIdx >= 0 && toIdx !== fromIdx && activeViewerRef) {
+
+          if (wasDragging && toIdx >= 0 && toIdx !== fromIdx && activeViewerRef) {
             const item = data[activeViewerRef.cat][activeViewerRef.idx];
             const mainPath = item.images[item.mainIndex];
             const curPath = item.images[fromIdx];
@@ -1318,13 +1368,9 @@
 
         thumb.addEventListener("pointerdown", (e) => {
           if (e.button !== undefined && e.button !== 0) return;
-          startX = e.clientX; startY = e.clientY;
-          timer = setTimeout(() => {
-            active = true;
-            isDraggingThumb = true;
-            if (navigator.vibrate) navigator.vibrate(15);
-            thumb.classList.add("dragging");
-          }, 220);
+          startX = e.clientX;
+          startY = e.clientY;
+          holdTimer = setTimeout(() => startDrag(e), 180);
           document.addEventListener("pointermove", onMove, { passive: false });
           document.addEventListener("pointerup", onUp);
           document.addEventListener("pointercancel", onUp);
@@ -1613,34 +1659,3 @@
 
     function exitEditMode() {
       isEditMode = false;
-      localStorage.removeItem("ilnurkhan_edit_mode");
-      closeModals();
-      updateEditUI();
-      renderAll();
-      showToast("Режим просмотра");
-    }
-
-    const savedCols = localStorage.getItem("ilnurkhan_cols") || "4";
-    function applyCols(cols) {
-      document.documentElement.style.setProperty("--cols", cols);
-      document.body.setAttribute("data-cols", String(cols));
-      localStorage.setItem("ilnurkhan_cols", cols);
-      document.querySelectorAll(".col-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.cols === String(cols));
-      });
-    }
-    applyCols(savedCols);
-    document.querySelectorAll(".col-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyCols(btn.dataset.cols));
-    });
-
-    const toTopBtn = document.getElementById("toTopBtn");
-    window.addEventListener("scroll", () => {
-      toTopBtn.classList.toggle("visible", window.scrollY > 320);
-    }, { passive: true });
-
-    updateEditUI();
-    loadData();
-  </script>
-</body>
-</html>
